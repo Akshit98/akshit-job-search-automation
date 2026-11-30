@@ -12,6 +12,12 @@ INDIA_TERMS = (
     "india", "hyderabad", "bengaluru", "bangalore", "chennai", "pune",
     "mumbai", "delhi", "new delhi", "noida", "gurgaon", "gurugram",
     "kolkata", "ahmedabad", "kochi", "coimbatore", "jaipur", "chandigarh",
+    "vadodara", "surat", "indore", "bhopal", "lucknow", "mysuru", "mysore",
+    "andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh",
+    "goa", "gujarat", "haryana", "himachal pradesh", "jharkhand", "karnataka",
+    "kerala", "madhya pradesh", "maharashtra", "manipur", "meghalaya", "mizoram",
+    "nagaland", "odisha", "punjab", "rajasthan", "sikkim", "tamil nadu",
+    "telangana", "tripura", "uttar pradesh", "uttarakhand", "west bengal",
 )
 REMOTE_TERMS = ("remote", "work from home", "work-from-home", "distributed")
 GLOBAL_TERMS = ("anywhere", "worldwide", "global remote", "work from anywhere", "any location")
@@ -48,6 +54,7 @@ class Job:
     location_tier: str = ""
     international_eligibility: str = "not_assessed"
     eligibility_category: str = ""
+    eligibility_evidence: list[str] | None = None
     opportunity_tier: int = 6
     screening_score: int = 0
     screening_reasons: list[str] | None = None
@@ -317,6 +324,8 @@ def screening_score(job: Job, profile: dict[str, Any]) -> tuple[int, list[str]]:
         job.compensation_assessment = "not_disclosed"
     elif job.compensation_source == "aggregator_estimate":
         job.compensation_assessment = "estimate_only"
+    elif profile.get("broad_discovery") or profile.get("full_time_salary_target_lpa") in (None, 0, ""):
+        job.compensation_assessment = "disclosed_no_threshold"
     else:
         target = float(profile.get("full_time_salary_target_lpa", 10)) * 100_000
         if job.annual_inr >= target:
@@ -357,6 +366,8 @@ def screening_score(job: Job, profile: dict[str, Any]) -> tuple[int, list[str]]:
         reasons.append(f"employer-posted pay is below INR {float(profile.get('full_time_salary_target_lpa', 10)):.1f} LPA target")
     elif job.compensation_assessment == "estimate_only":
         reasons.append("aggregator pay estimate excluded from screening score")
+    elif job.compensation_assessment == "disclosed_no_threshold":
+        reasons.append("employer-posted pay disclosed; no automated salary threshold")
     else:
         reasons.append("pay not disclosed; no score penalty")
     reasons.append("location classification: " + (job.location_tier or "rejected"))
@@ -674,26 +685,57 @@ def canonicalize_jobs(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]
     return representatives, duplicates
 
 
-def international_eligibility(job: Job) -> str:
-    """Conservative eligibility signals; never infer foreign work authorization."""
-    text = clean_text(f"{job.location} {job.workplace} {job.description}").lower()
-    if re.search(r"\b(?:no visa sponsorship|visa sponsorship (?:is )?not (?:available|provided|offered)|unable to sponsor|cannot sponsor|without sponsorship)\b", text):
-        no_sponsorship = True
-    else:
-        no_sponsorship = False
-    remote = bool(re.search(r"\b(?:remote|work from anywhere|work from home)\b", text))
-    restricted = bool(re.search(r"\b(?:us|usa|uk|united states|united kingdom|europe|canada|emea|latam)[ -]+(?:remote[ -]+)?only\b|\b(?:only|must reside|must be based|restricted to)\b.{0,50}\b(?:usa|united states|uk|europe|canada|emea|latam)\b", text))
-    if remote and restricted:
-        return "remote_geographic_restriction"
-    if job.location_tier in {"remote_india", "hyderabad", "bengaluru", "other_india"}:
-        return "india_location"
-    if re.search(r"\b(?:remote|work from anywhere|work from home)\b", text) and re.search(r"\b(?:worldwide|anywhere in the world|globally remote|remote from india|india-based candidates)\b", text) and not re.search(r"\b(?:only|must reside|must be based|restricted to)\b.{0,50}\b(?:usa|united states|uk|europe|canada|emea|latam)\b", text):
-        return "remote_india_possible"
+def geographic_eligibility(job: Job) -> tuple[str, str, list[str]]:
+    """Return the approved A-H category using vacancy-level evidence only."""
+    structured = clean_text(f"{job.location} {job.workplace}").lower()
+    text = clean_text(f"{structured} {job.description}").lower()
+    remote = bool(re.search(r"\b(?:remote|work from anywhere|work from home|distributed)\b", text))
+    india_tier = job.location_tier in {"remote_india", "hyderabad", "bengaluru", "other_india"}
+    structured_india = bool(re.search(r"\b(?:india|india-based)\b", structured))
+    india_remote_explicit = bool(re.search(
+        r"\b(?:india-based candidates|candidates based in india|remote (?:from|within) india|work from india|"
+        r"open to candidates in india|hiring in india|india[- ]remote)\b",
+        text,
+    ))
+    worldwide = bool(re.search(r"\b(?:worldwide|anywhere in the world|work from anywhere|globally remote|all countries)\b", text))
+    eor = bool(re.search(r"\b(?:employer of record|eor|deel|remote\.com|india-compatible contractor|contractor (?:arrangement|engagement))\b", text))
+    india_compatible_arrangement = bool(re.search(r"\bindia-compatible\b|\b(?:contractor|employer of record|eor)\b.{0,50}\bindia\b|\bindia\b.{0,50}\b(?:contractor|employer of record|eor)\b", text))
+    sponsorship = bool(re.search(r"\b(?:visa sponsorship (?:is )?(?:available|provided|offered)|we (?:will|can) sponsor|sponsorship provided|work visa (?:is )?(?:provided|supported)|immigration support)\b", text))
+    no_sponsorship = bool(re.search(r"\b(?:no visa sponsorship|visa sponsorship (?:is )?not (?:available|provided|offered)|unable to sponsor|cannot sponsor|without sponsorship|existing work authori[sz]ation required|must (?:already )?be authori[sz]ed to work)\b", text))
+    restricted_phrase = bool(re.search(
+        r"\b(?:us|usa|uk|united states|united kingdom|europe|canada|emea|latam)[ -]+(?:remote[ -]+)?only\b|"
+        r"\b(?:only|must reside|must be based|restricted to|candidates in)\b.{0,80}\b(?:usa|united states|uk|united kingdom|europe|canada|emea|latam|pakistan|brazil|spain)\b",
+        text,
+    ))
+    foreign_structured = bool(structured and not structured_india and re.search(
+        r"\b(?:united states|usa|canada|united kingdom|uk|europe|emea|latam|pakistan|brazil|spain|romania|poland|australia|new zealand|philippines)\b",
+        structured,
+    ))
+    evidence: list[str] = []
+    if india_tier:
+        return "india_location", "A", ["vacancy location is in India"]
+    if remote:
+        # A structured source restriction is stronger than generic worldwide
+        # language copied into the description. Conflicts fail closed.
+        if restricted_phrase or foreign_structured:
+            return "remote_geographic_restriction", "H", ["remote vacancy is restricted to locations that exclude India"]
+        if eor and india_compatible_arrangement:
+            return "remote_india_eor", "D", ["vacancy confirms an India-compatible contractor or employer-of-record arrangement"]
+        if india_remote_explicit:
+            return "remote_india_confirmed", "B", ["vacancy explicitly permits India-based remote work"]
+        if worldwide:
+            return "remote_worldwide_confirmed", "C", ["vacancy explicitly permits worldwide remote work"]
+        return "remote_eligibility_requires_verification", "G", ["remote geography does not confirm India eligibility"]
     if no_sponsorship:
-        return "sponsorship_unavailable"
-    if re.search(r"\b(?:visa sponsorship (?:is )?(?:available|provided|offered)|we (?:will|can) sponsor|sponsorship provided)\b", text):
-        return "sponsorship_advertised"
-    return "eligibility_requires_verification"
+        return "sponsorship_unavailable", "H", ["vacancy requires existing work authorization or declines sponsorship"]
+    if sponsorship:
+        return "relocation_sponsorship_confirmed", "E", ["vacancy explicitly offers visa or work-authorization support"]
+    evidence.append("international relocation requires sponsorship verification")
+    return "relocation_sponsorship_requires_verification", "F", evidence
+
+
+def international_eligibility(job: Job) -> str:
+    return geographic_eligibility(job)[0]
 
 
 def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
@@ -704,8 +746,7 @@ def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
             return None
         job.location_tier = "international_or_eligibility_unknown"
     if broad:
-        job.international_eligibility = international_eligibility(job)
-        job.eligibility_category = {"india_location": "A", "remote_india_possible": "G", "sponsorship_advertised": "F", "sponsorship_unavailable": "H", "remote_geographic_restriction": "H"}.get(job.international_eligibility, "G" if "remote" in f"{job.location} {job.workplace}".lower() else "F")
+        job.international_eligibility, job.eligibility_category, job.eligibility_evidence = geographic_eligibility(job)
     internship = is_internship(job)
     title = job.title.lower()
     full_text = f"{job.title} {job.description}"

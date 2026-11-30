@@ -11,9 +11,9 @@
   "preferred_listing_age_days": 7,
   "maximum_listing_age_days": 0,
   "require_verified_active": false,
-  "internship_min_monthly_inr_remote": 40000,
-  "internship_min_monthly_inr_onsite": 40000,
-  "full_time_salary_target_lpa": 10,
+  "internship_min_monthly_inr_remote": 0,
+  "internship_min_monthly_inr_onsite": 0,
+  "full_time_salary_target_lpa": null,
   "preferred_required_experience_years": 4,
   "maximum_required_experience_years": 5,
   "primary_role_terms": [

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import sys
 from pathlib import Path
 
 from .active import retain_active_jobs
@@ -13,9 +14,12 @@ from .core import (
 from .evidence import load_evidence
 from .fit import assess_job_fit
 from .report import report_section, write_reports
-from .sources import collect, prefer_source_job
+from .sources import collect, fallback_source_config, prefer_source_job
 from .http_safe import MAX_VERIFICATION_JOBS, MAX_HTTP_REQUESTS
-from .tracking import ALLOWED_STATES, TrackingStore, actionable_jobs, resolve_private_state_path
+from .tracking import (
+    ALLOWED_STATES, TrackingStore, actionable_jobs, is_publicly_suppressed,
+    load_public_suppressions, resolve_private_state_path,
+)
 from .verification_state import (
     VerificationStateError, assign_review_dispositions, atomic_write_json,
     load_verification_state, plan_verification, register_duplicate_aliases,
@@ -67,13 +71,25 @@ def _freshness_bucket(days: int | None) -> str:
     return "over-365"
 
 
+def _console_safe(value: object) -> str:
+    text = str(value)
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    return text.encode(encoding, errors="replace").decode(encoding, errors="replace")
+
+
 def run(new_only: bool = False, dry_run: bool = False) -> int:
     profile = load_json(ROOT / "config" / "profile.json")
     evidence = load_evidence(ROOT / "config" / "evidence.json")
     sources = load_json(ROOT / "config" / "sources.json")
     seen_path = ROOT / "data" / "seen_jobs.json"
     verification_state_path = ROOT / "data" / "verification_state.json"
+    suppression_path = ROOT / "config" / "application_suppressions.json"
     seen = set(load_json(seen_path)) if seen_path.exists() else set()
+    try:
+        public_suppressions = load_public_suppressions(suppression_path)
+    except (OSError, ValueError, json.JSONDecodeError):
+        print("Application suppression configuration is invalid; preserving reports and persistent state.")
+        return 3
     try:
         verification_state = load_verification_state(verification_state_path)
     except VerificationStateError:
@@ -85,6 +101,39 @@ def run(new_only: bool = False, dry_run: bool = False) -> int:
         diagnostics = []
     else:
         collected, errors, diagnostics = collection
+    fallback_settings = sources.get("fallback_discovery", {})
+    direct_candidates = 0
+    for job in collected:
+        if job.source_type != "direct_employer":
+            continue
+        match = evaluate(job, profile)
+        if match and match.screening_queue != "suppressed" and match.eligibility_category in {"A", "B", "C", "D", "E"} and match.screening_score >= int(profile.get("screening_queue_thresholds", {}).get("review_queue", 30)):
+            direct_candidates += 1
+    fallback_metrics = {
+        "trigger_direct_candidates": direct_candidates,
+        "minimum_direct_actionable_candidates": int(fallback_settings.get("minimum_direct_actionable_candidates", 0)),
+        "passes_executed": 0,
+        "jobs_collected": 0,
+        "passes": [],
+    }
+    if direct_candidates < fallback_metrics["minimum_direct_actionable_candidates"]:
+        maximum_passes = max(0, int(fallback_settings.get("max_passes", 0)))
+        for pass_config in fallback_settings.get("passes", [])[:maximum_passes]:
+            fallback_collection = collect(fallback_source_config(sources, pass_config), include_diagnostics=True)
+            fallback_jobs, fallback_errors, fallback_diagnostics = fallback_collection
+            collected.extend(fallback_jobs)
+            errors.extend(fallback_errors)
+            diagnostics.extend(fallback_diagnostics)
+            fallback_metrics["passes_executed"] += 1
+            fallback_metrics["jobs_collected"] += len(fallback_jobs)
+            fallback_metrics["passes"].append({
+                "name": str(pass_config.get("name") or "fallback"),
+                "jobs_collected": len(fallback_jobs),
+                "queries": min(
+                    len(pass_config.get("queries", [])),
+                    int(fallback_settings.get("max_queries_per_pass", 10)),
+                ),
+            })
     if not collected:
         print("No jobs were collected; preserving the previous report.")
         for error in errors:
@@ -108,7 +157,13 @@ def run(new_only: bool = False, dry_run: bool = False) -> int:
         match = evaluate(job, profile)
         if match:
             _increment(diagnostic_by_source, match, "passed_basic_eligibility")
-            match.is_new = seen_identity_keys(match).isdisjoint(seen)
+            if is_publicly_suppressed(match, public_suppressions):
+                match.screening_queue = "suppressed"
+                match.hard_excluded = True
+                match.exclusion_signals = list(match.exclusion_signals or []) + ["previously_dispositioned_exact_requisition"]
+                match.is_new = False
+            else:
+                match.is_new = seen_identity_keys(match).isdisjoint(seen)
             evaluated.append(match)
         else:
             _increment(diagnostic_by_source, job, "rejected_by_eligibility")
@@ -224,6 +279,8 @@ def run(new_only: bool = False, dry_run: bool = False) -> int:
     def disposition_freshness(jobs):
         return dict(Counter(_freshness_bucket(job.listing_age_days) for job in jobs))
     operational_metrics = {
+        "fallback_discovery": fallback_metrics,
+        "geographic_eligibility": dict(sorted(Counter(job.eligibility_category or "unclassified" for job in all_reported).items())),
         "verification": {
             "verification_candidates_total": len(verification_candidates),
             "verification_job_cap": MAX_VERIFICATION_JOBS,
@@ -288,6 +345,13 @@ def run(new_only: bool = False, dry_run: bool = False) -> int:
         assessed_count = sum(job.actual_hiring_fit_status == "assessed" for job in all_reported)
         print(f"Source mix: direct-employer {direct_count}; aggregator {aggregator_count}; other public boards {len(collected) - direct_count - aggregator_count}.")
         print(f"Evidence quality after eligibility: sufficient {sufficient_count}; partial/insufficient {incomplete_count}; numerical hiring fit {assessed_count}; insufficient fit {len(all_reported) - assessed_count}.")
+        eligibility_counts = Counter(job.eligibility_category or "unclassified" for job in all_reported)
+        print("Geographic eligibility: " + ", ".join(f"{key}={value}" for key, value in sorted(eligibility_counts.items())))
+        print(
+            "Fallback discovery: "
+            f"passes={fallback_metrics['passes_executed']}, raw_jobs={fallback_metrics['jobs_collected']}, "
+            f"initial_direct_candidates={fallback_metrics['trigger_direct_candidates']}."
+        )
         if diagnostics:
             print("\nStage-aware source funnel:")
             for item in diagnostics:
@@ -359,7 +423,7 @@ def run(new_only: bool = False, dry_run: bool = False) -> int:
             if not priority_rows:
                 print("- None")
             for index, row in enumerate(priority_rows, 1):
-                print(f"- {index}. {row['title']} — {row['company']} | score {row['screening_score']}, age {row['listing_age_days']}, NEW {row['is_new']}, {row['source_type']}, {row['evidence_quality']}")
+                print(f"- {index}. {_console_safe(row['title'])} - {_console_safe(row['company'])} | score {row['screening_score']}, age {row['listing_age_days']}, NEW {row['is_new']}, {row['source_type']}, {row['evidence_quality']}")
         for heading, jobs, limit in (("Strong shortlist", strong_shortlist, 10), ("Review queue", review_queue, 15)):
             print(f"\n{heading}:")
             if not jobs:

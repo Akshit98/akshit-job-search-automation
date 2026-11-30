@@ -7,7 +7,7 @@ from urllib.error import URLError
 from unittest.mock import patch
 
 from job_search.core import job_fingerprint
-from job_search.sources import adzuna, arbeitnow, ashby, collect, greenhouse, himalayas, jooble, lever, prefer_source_job, remotive, remoteok, themuse, validate_source_config
+from job_search.sources import adzuna, arbeitnow, ashby, collect, fallback_source_config, greenhouse, himalayas, jooble, lever, prefer_source_job, remotive, remoteok, themuse, validate_source_config
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "sources.json").read_text(encoding="utf-8"))
 
@@ -132,6 +132,25 @@ class SourceParserTests(unittest.TestCase):
         winner=prefer_source_job(aggregator,direct)
         self.assertEqual(winner.source_type,"direct_employer")
         self.assertGreater(len(winner.description),len(aggregator.description))
+
+    def test_fallback_config_is_bounded_and_uses_distinct_diagnostics(self):
+        config = {
+            "schema_version": 2,
+            "queries": {"career_targets": ["operations analyst"]},
+            "fallback_discovery": {"max_queries_per_pass": 2},
+            "sources": [
+                {"id": "himalayas/public", "type": "himalayas", "enabled": True, "source_type": "job_board", "query_group": "career_targets"},
+                {"id": "adzuna/india", "type": "adzuna", "enabled": True, "source_type": "aggregator", "query_group": "career_targets"},
+            ],
+        }
+        fallback = fallback_source_config(config, {
+            "name": "adjacent", "source_ids": ["himalayas/public"],
+            "queries": ["crm data", "research coordinator", "ignored third query"],
+        })
+        self.assertEqual(fallback["queries"]["fallback"], ["crm data", "research coordinator"])
+        self.assertEqual(len(fallback["sources"]), 1)
+        self.assertEqual(fallback["sources"][0]["id"], "himalayas/public/fallback/adjacent")
+        self.assertEqual(fallback["sources"][0]["query_group"], "fallback")
 
 
 class HimalayasLocationTests(unittest.TestCase):

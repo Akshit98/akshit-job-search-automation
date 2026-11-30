@@ -34,7 +34,7 @@ jobs:
           python-version: "3.12"
       - name: Validate public configuration
         run: |
-          python -c "import json,pathlib; from job_search.evidence import load_evidence; from job_search.sources import validate_source_config; root=pathlib.Path('.'); validate_source_config(json.loads((root/'config/sources.json').read_text())); load_evidence(root/'config/evidence.json'); print('Configuration valid')"
+          python -c "import json,pathlib; from job_search.evidence import load_evidence; from job_search.sources import validate_source_config; from job_search.tracking import load_public_suppressions; root=pathlib.Path('.'); validate_source_config(json.loads((root/'config/sources.json').read_text())); load_evidence(root/'config/evidence.json'); load_public_suppressions(root/'config/application_suppressions.json'); print('Configuration valid')"
       - name: Compile Python
         run: python -m compileall -q job_search tests
       - name: Run tests

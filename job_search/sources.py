@@ -431,6 +431,35 @@ def validate_source_config(config: dict[str, Any]) -> None:
         forbidden_keys = {"api_key", "token", "password", "secret", "app_key"}
         if forbidden_keys.intersection(str(key).lower() for key in source):
             raise ValueError(f"Source {source['id']} appears to contain a secret field")
+    fallback = config.get("fallback_discovery", {})
+    if fallback:
+        if not isinstance(fallback.get("passes", []), list):
+            raise ValueError("fallback_discovery.passes must be a list")
+        known_ids = {source["id"] for source in config["sources"]}
+        for item in fallback.get("passes", []):
+            if not item.get("name") or not isinstance(item.get("queries"), list):
+                raise ValueError("Every fallback pass requires a name and query list")
+            unknown = set(item.get("source_ids", [])).difference(known_ids)
+            if unknown:
+                raise ValueError("Fallback pass references unknown source(s): " + ", ".join(sorted(unknown)))
+
+
+def fallback_source_config(config: dict[str, Any], pass_config: dict[str, Any]) -> dict[str, Any]:
+    """Build a bounded query-only source config with distinct diagnostics."""
+    settings = config.get("fallback_discovery", {})
+    maximum = max(0, int(settings.get("max_queries_per_pass", 10)))
+    queries = [str(query) for query in pass_config.get("queries", [])[:maximum] if str(query).strip()]
+    allowed = set(pass_config.get("source_ids", []))
+    name = str(pass_config.get("name") or "fallback")
+    sources = []
+    for original in config.get("sources", []):
+        if original.get("id") not in allowed or not original.get("enabled", True):
+            continue
+        item = dict(original)
+        item["id"] = f"{item['id']}/fallback/{name}"
+        item["query_group"] = "fallback"
+        sources.append(item)
+    return {"schema_version": 2, "queries": {"fallback": queries}, "sources": sources}
 
 
 def collect(config: dict[str, Any], include_diagnostics: bool = False):

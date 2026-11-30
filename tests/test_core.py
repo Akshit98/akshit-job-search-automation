@@ -345,11 +345,11 @@ class FitTests(unittest.TestCase):
         candidate = evaluate(job(description="Sales operations using Salesforce and Excel reporting"), profile)
         self.assertIsNotNone(candidate)
 
-    def test_disclosed_below_target_salary_remains_visible(self):
+    def test_disclosed_salary_remains_visible_without_threshold(self):
         candidate = evaluate(job(compensation="INR 8 lakh per year"), PROFILE)
         self.assertIsNotNone(candidate)
-        self.assertEqual(candidate.compensation_assessment, "below_target")
-        self.assertIn("below INR 10.0 LPA target", " ".join(candidate.screening_reasons))
+        self.assertEqual(candidate.compensation_assessment, "disclosed_no_threshold")
+        self.assertIn("employer-posted pay disclosed; no automated salary threshold", " ".join(candidate.screening_reasons))
 
     def test_unpublished_salary_is_not_rejected(self):
         candidate = evaluate(job(compensation=""), PROFILE)
@@ -531,6 +531,15 @@ class FitTests(unittest.TestCase):
 
 
 class BroadDiscoveryRegressionTests(unittest.TestCase):
+    def test_broad_discovery_has_no_automated_salary_threshold(self):
+        from job_search.core import Job, evaluate
+        profile = {"broad_discovery": True, "primary_role_terms": ["operations analyst"], "full_time_salary_target_lpa": None}
+        candidate = Job("pay", "test", "Example", "Operations Analyst", "India", "", "Operations reporting", "https://example.test/pay", compensation="INR 3 LPA")
+        result = evaluate(candidate, profile)
+        self.assertIsNotNone(result)
+        self.assertEqual(result.compensation_assessment, "disclosed_no_threshold")
+        self.assertIn("no automated salary threshold", " ".join(result.screening_reasons))
+
     def test_global_contract_and_unknown_pay_internship_survive_discovery(self):
         from job_search.core import Job, evaluate
         profile = {"broad_discovery": True, "primary_role_terms": ["operations analyst"], "strong_skills": ["data quality", "reporting"]}
@@ -545,19 +554,26 @@ class BroadDiscoveryRegressionTests(unittest.TestCase):
         from job_search.core import Job, evaluate
         profile = {"broad_discovery": True, "primary_role_terms": ["operations analyst"]}
         cases = [
-            ("Remote, USA only", "Remote worldwide", "remote_geographic_restriction", "suppressed"),
-            ("London, UK", "Visa sponsorship is available", "sponsorship_advertised", "review_queue"),
-            ("London, UK", "Visa sponsorship is available. We cannot sponsor.", "sponsorship_unavailable", "suppressed"),
-            ("Worldwide", "Remote worldwide", "remote_india_possible", "review_queue"),
+            ("Vadodara, Gujarat", "", "India-based role", "india_location", "A", "review_queue"),
+            ("Remote", "Remote", "India-based candidates may work remotely", "remote_india_confirmed", "B", "review_queue"),
+            ("Worldwide", "Remote", "Remote worldwide", "remote_worldwide_confirmed", "C", "review_queue"),
+            ("Remote", "Remote", "India-based contractor engagement through an employer of record", "remote_india_eor", "D", "review_queue"),
+            ("London, UK", "On-site", "Visa sponsorship is available", "relocation_sponsorship_confirmed", "E", "review_queue"),
+            ("London, UK", "On-site", "International applicants welcome", "relocation_sponsorship_requires_verification", "F", "review_queue"),
+            ("Remote", "Remote", "Remote role; geography will be confirmed", "remote_eligibility_requires_verification", "G", "review_queue"),
+            ("Remote, USA only", "Remote", "Remote worldwide", "remote_geographic_restriction", "H", "suppressed"),
+            ("London, UK", "On-site", "Visa sponsorship is available. We cannot sponsor.", "sponsorship_unavailable", "H", "suppressed"),
+            ("Pakistan", "Remote", "Remote role", "remote_geographic_restriction", "H", "suppressed"),
+            ("Pakistan", "Remote", "We are a worldwide company with remote roles", "remote_geographic_restriction", "H", "suppressed"),
         ]
-        for location, description, eligibility, queue in cases:
+        for location, workplace, description, eligibility, category, queue in cases:
             with self.subTest(location=location, description=description):
-                candidate = Job("x", "test", "Example", "Operations Analyst", location, "remote" if "Remote" in location or location == "Worldwide" else "", description, "https://example.test/job")
+                candidate = Job("x", "test", "Example", "Operations Analyst", location, workplace, description, "https://example.test/job")
                 result = evaluate(candidate, profile)
                 self.assertEqual(result.international_eligibility, eligibility)
+                self.assertEqual(result.eligibility_category, category)
                 self.assertEqual(result.screening_queue, queue)
-                self.assertIn(result.eligibility_category, {"F", "G", "H"})
-                self.assertEqual(result.opportunity_tier, 6)
+                self.assertTrue(result.eligibility_evidence)
 
 
 if __name__ == "__main__":

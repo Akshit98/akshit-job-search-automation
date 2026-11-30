@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import subprocess
 from datetime import datetime, timezone
@@ -88,6 +89,37 @@ class TrackingStore:
 
 
 NON_ACTIONABLE_STATES = {"applied", "interview", "offer", "rejected", "closed", "not_pursuing"}
+
+
+def public_suppression_hashes(job) -> set[str]:
+    """Return irreversible hashes for exact requisition identifiers only."""
+    from .core import sanitize_public_url
+    keys = {f"id:{job.id}"}
+    for value in (job.canonical_employer_url, job.url):
+        safe = sanitize_public_url(value)
+        if safe:
+            keys.add(f"url:{safe}")
+    return {
+        hashlib.sha256(f"application-suppression:v1:{key}".encode("utf-8")).hexdigest()
+        for key in keys
+    }
+
+
+def load_public_suppressions(path: Path) -> set[str]:
+    """Load public-safe exact-vacancy hashes without application metadata."""
+    if not path.exists():
+        return set()
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != 1 or not isinstance(payload.get("vacancy_identity_hashes"), list):
+        raise ValueError("Application suppression file has an unsupported schema")
+    hashes = set(payload["vacancy_identity_hashes"])
+    if any(not isinstance(value, str) or len(value) != 64 or any(char not in "0123456789abcdef" for char in value) for value in hashes):
+        raise ValueError("Application suppression file contains an invalid vacancy identity hash")
+    return hashes
+
+
+def is_publicly_suppressed(job, hashes: set[str]) -> bool:
+    return not public_suppression_hashes(job).isdisjoint(hashes)
 
 
 def actionable_jobs(jobs, payload):
