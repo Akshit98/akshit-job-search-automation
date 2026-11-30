@@ -400,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     run_parser = sub.add_parser("run", help="collect, filter, score, and report jobs")
     run_parser.add_argument("--new-only", action="store_true", help="report only jobs not seen in an earlier run")
     run_parser.add_argument("--dry-run", action="store_true", help="collect and print a diagnostic without changing reports or seen state")
-    private_parser = sub.add_parser("actionable", help="privately filter the existing report against application status")
+    sub.add_parser("actionable", help="privately filter the existing report against application status")
     status_parser = sub.add_parser("status", help="update private local application state")
     status_parser.add_argument("job_id", help="stable job ID or fingerprint")
     status_parser.add_argument("state", choices=sorted(ALLOWED_STATES))
@@ -410,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
         from .core import Job
         store = TrackingStore(resolve_private_state_path(ROOT), ROOT)
         payload = load_json(ROOT / "output" / "jobs.json")
-        jobs = [Job(**row) for row in payload["jobs"]]
+        jobs = [Job(**row) for row in payload["jobs"] + payload.get("human_review", [])]
         for job in actionable_jobs(jobs, store.load()):
             if job.screening_queue == "strong_shortlist" or job.review_disposition == "human_review":
                 print(f"{job.id} | {job.company} | {job.title} | {job.url}")
