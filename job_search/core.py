@@ -485,7 +485,7 @@ def assign_screening_queue(job: Job, profile: dict[str, Any] | None = None) -> s
     review_threshold = int(thresholds.get("review_queue", 30))
     broad = (profile or {}).get("broad_discovery", False)
     relevant = bool(job.title_relevance or len(job.skill_overlap or []) >= 2 or any(reason.startswith("description relevance:") for reason in (job.screening_reasons or [])))
-    if broad and job.international_eligibility == "sponsorship_unavailable":
+    if broad and job.international_eligibility in {"sponsorship_unavailable", "remote_geographic_restriction"}:
         job.screening_queue = "suppressed"
     elif broad and relevant and (job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown" or job.international_eligibility == "eligibility_requires_verification" or job.screening_score < review_threshold):
         job.screening_queue = "review_queue"
@@ -514,7 +514,7 @@ def job_fingerprint(job: Job) -> str:
     """Cross-source deduplication key for the same advertised opening."""
     # Boards frequently advertise the same remote opening as "Worldwide",
     # "Remote", or a city. The evaluated tier is a safer cross-source key.
-    location = job.location_tier or re.sub(r"[^a-z0-9]+", " ", job.location.lower()).strip().replace("bangalore", "bengaluru")
+    location = (job.location_tier if job.location_tier != "international_or_eligibility_unknown" else "") or re.sub(r"[^a-z0-9]+", " ", job.location.lower()).strip().replace("bangalore", "bengaluru")
     return "|".join((normalize_company_name(job.company), normalize_job_title(job.title), location))
 
 
@@ -666,6 +666,10 @@ def international_eligibility(job: Job) -> str:
         no_sponsorship = True
     else:
         no_sponsorship = False
+    remote = bool(re.search(r"\b(?:remote|work from anywhere|work from home)\b", text))
+    restricted = bool(re.search(r"\b(?:us|usa|uk|united states|united kingdom|europe|canada|emea|latam)[ -]+(?:remote[ -]+)?only\b|\b(?:only|must reside|must be based|restricted to)\b.{0,50}\b(?:usa|united states|uk|europe|canada|emea|latam)\b", text))
+    if remote and restricted:
+        return "remote_geographic_restriction"
     if job.location_tier in {"remote_india", "hyderabad", "bengaluru", "other_india"}:
         return "india_location"
     if re.search(r"\b(?:remote|work from anywhere|work from home)\b", text) and re.search(r"\b(?:worldwide|anywhere in the world|globally remote|remote from india|india-based candidates)\b", text) and not re.search(r"\b(?:only|must reside|must be based|restricted to)\b.{0,50}\b(?:usa|united states|uk|europe|canada|emea|latam)\b", text):
