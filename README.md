@@ -80,7 +80,7 @@ Application status, notes, and personal history stay in the ignored private loca
 
 ## Sources
 
-- ATS: Greenhouse, Lever, Ashby, including verified live direct boards for InMobi, HighLevel, and Groww
+- ATS: Greenhouse, Lever, Ashby, Workday CXS, and SmartRecruiters. Direct employer sources include InMobi, HighLevel, Groww, six Workday boards, ServiceNow, ZoomInfo, GHX, and Dun & Bradstreet.
 - Public job boards: Remote OK, Remotive, Arbeitnow, Himalayas, The Muse
 - Optional aggregators: Adzuna and Jooble
 - Private companion automation: Gmail alerts from LinkedIn, Naukri, Indeed, Foundit, Glassdoor, Wellfound, and Instahyre
@@ -122,5 +122,7 @@ If every configured source fails and zero jobs are collected, the workflow fails
 - Greenhouse: `https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true`
 - Lever: `https://api.lever.co/v0/postings/{site}?mode=json`
 - Ashby: `https://api.ashbyhq.com/posting-api/job-board/{board}`
+- Workday CXS: `https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` (configured base URL for employer-specific Workday hosts)
+- SmartRecruiters: `https://api.smartrecruiters.com/v1/companies/{companyIdentifier}/postings` (public postings)
 
 Only public job descriptions are processed. Verify eligibility, compensation, and availability on the employer's application page before applying.
