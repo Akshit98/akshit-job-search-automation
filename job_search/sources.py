@@ -290,6 +290,41 @@ def workday(site: str | dict[str, Any]) -> list[Job]:
     return _apply_metadata(jobs, site, "workday")
 
 
+def yello(board: str | dict[str, Any]) -> list[Job]:
+    """Collect bounded public postings from a Yello/Recsolu job board."""
+    meta = board if isinstance(board, dict) else {"board_id": str(board)}
+    board_id = clean_text(meta.get("board_id"))
+    host = clean_text(meta.get("host") or "https://eyglobal.yello.co")
+    if not board_id:
+        raise ValueError("Yello source requires board_id")
+    jobs: list[Job] = []
+    max_pages = min(max(int(meta.get("max_pages", 3)), 1), 5)
+    for page in range(1, max_pages + 1):
+        payload = _expect_dict(get_json(f"{host}/job_boards/{board_id}/search?page_number={page}"), "Yello search")
+        html_blob = str(payload.get("html") or "")
+        matches = re.findall(r'href="(/jobs/([^"?]+)\?job_board_id=' + re.escape(board_id) + r')"[^>]*>(.*?)</a>.*?<span>\s*([^<]+)</span>', html_blob, flags=re.I | re.S)
+        if not matches:
+            break
+        for path, _token, title, requisition in matches:
+            detail_url = f"{host}{path}?job_board_id={board_id}"
+            description = ""
+            try:
+                request = Request(detail_url, headers={"User-Agent": "Mozilla/5.0 (compatible; AkshitJobSearch/2.0)", "Accept-Language": "en-US,en;q=0.9"})
+                with urlopen(request, timeout=30) as response:
+                    detail = response.read().decode("utf-8", errors="replace")
+                description = clean_text(re.sub(r"<script.*?</script>|<style.*?</style>", " ", detail, flags=re.I | re.S))
+            except (URLError, TimeoutError, socket.timeout):
+                pass
+            jobs.append(Job(
+                id=f"yello:{board_id}:{clean_text(requisition)}", source="yello",
+                company=clean_text(meta.get("employer_name") or "Yello employer"), title=clean_text(title),
+                location="", workplace="", description=description, url=detail_url,
+            ))
+        if len(matches) < 25:
+            break
+    return _apply_metadata(jobs, board, "yello")
+
+
 def remoteok(_: str) -> list[Job]:
     data = get_json("https://remoteok.com/api")
     jobs = []
@@ -466,7 +501,7 @@ def validate_source_config(config: dict[str, Any]) -> None:
     if config.get("schema_version") != 2 or not isinstance(config.get("sources"), list):
         raise ValueError("sources.json must use structured schema_version 2")
     required = {"id", "type", "enabled", "source_type"}
-    known = {"greenhouse", "lever", "ashby", "workday", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
+    known = {"greenhouse", "lever", "ashby", "workday", "yello", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
     ids: set[str] = set()
     for source in config["sources"]:
         missing = required.difference(source)
@@ -513,7 +548,7 @@ def collect(config: dict[str, Any], include_diagnostics: bool = False):
     errors: list[str] = []
     diagnostics: list[SourceDiagnostic] = []
     handlers = {
-        "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workday": workday,
+        "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workday": workday, "yello": yello,
         "remoteok": remoteok, "remotive": remotive, "arbeitnow": arbeitnow,
         "himalayas": himalayas, "themuse": themuse, "adzuna": adzuna, "jooble": jooble,
     }
