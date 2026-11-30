@@ -529,9 +529,6 @@ class FitTests(unittest.TestCase):
         self.assertNotEqual(job_fingerprint(junior), job_fingerprint(senior))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class BroadDiscoveryRegressionTests(unittest.TestCase):
     def test_global_contract_and_unknown_pay_internship_survive_discovery(self):
@@ -543,3 +540,23 @@ class BroadDiscoveryRegressionTests(unittest.TestCase):
             self.assertIsNotNone(result)
             self.assertEqual(result.location_tier, "international_or_eligibility_unknown")
             self.assertEqual(result.screening_queue, "review_queue")
+
+    def test_international_eligibility_signals(self):
+        from job_search.core import Job, evaluate
+        profile = {"broad_discovery": True, "primary_role_terms": ["operations analyst"]}
+        cases = [
+            ("Remote, USA only", "Remote worldwide", "remote_geographic_restriction", "suppressed"),
+            ("London, UK", "Visa sponsorship is available", "sponsorship_advertised", "review_queue"),
+            ("London, UK", "Visa sponsorship is available. We cannot sponsor.", "sponsorship_unavailable", "suppressed"),
+            ("Worldwide", "Remote worldwide", "remote_india_possible", "review_queue"),
+        ]
+        for location, description, eligibility, queue in cases:
+            with self.subTest(location=location, description=description):
+                candidate = Job("x", "test", "Example", "Operations Analyst", location, "remote" if "Remote" in location or location == "Worldwide" else "", description, "https://example.test/job")
+                result = evaluate(candidate, profile)
+                self.assertEqual(result.international_eligibility, eligibility)
+                self.assertEqual(result.screening_queue, queue)
+
+
+if __name__ == "__main__":
+    unittest.main()
