@@ -1,20 +1,25 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 from collections import Counter
 from pathlib import Path
 
 from .core import Job, generated_at, sanitize_public_url
+from .publication import validate_payload_sizes
+from .verification_state import stable_identity_hash
 
 
 FIELDS = [
-    "id", "is_new", "company", "title", "location", "workplace",
-    "employment_type", "compensation", "monthly_inr", "annual_inr",
-    "minimum_experience_years", "location_tier", "screening_score",
+    "id", "record_key", "is_new", "company", "title", "location", "workplace",
+    "employment_type", "compensation", "compensation_source", "monthly_inr", "annual_inr",
+    "minimum_experience_years", "location_tier", "international_eligibility",
+    "eligibility_category", "opportunity_tier", "screening_score",
     "ats_similarity", "actual_hiring_fit", "actual_hiring_fit_status",
     "actual_hiring_fit_raw", "actual_hiring_fit_cap", "actual_hiring_fit_cap_reasons",
     "fit_category_scores", "requirement_coverage_confidence", "unclassified_material_requirements",
+    "mandatory_gaps", "material_gaps", "recommended_action",
     "career_value", "compensation_assessment", "active_status",
     "verification_reason", "verified_at", "listing_age_days", "freshness",
     "screening_queue", "review_disposition", "verification_schedule_status",
@@ -51,6 +56,12 @@ PUBLIC_VERIFICATION_REASONS = {
     "unsafe_destination", "other_sanitized_failure", "cached_verified_active",
 }
 
+PUBLIC_REPORT_SCHEMA_VERSION = 2
+REFERENCE_SECTIONS = {
+    "needs_verification", "strong_shortlist", "human_review",
+    "verification_backlog", "cold_verification_backlog",
+}
+
 
 def _public_diagnostics(items: list[dict] | None) -> list[dict]:
     public = []
@@ -78,16 +89,59 @@ def _public_errors(errors: list[str]) -> list[str]:
 
 def _public_job_dict(job: Job) -> dict:
     payload = job.to_dict()
+    payload["record_key"] = stable_identity_hash(job)
     # Public reports are summaries, not a duplicate archive of full job descriptions.
     payload["description"] = str(payload.get("description") or "")[:2000]
-    # Preserve scores and gap summaries; omit bulky per-requirement evidence.
-    if "fit_assessment" in payload:
-        payload["fit_assessment"] = None
+    # Keep the decision evidence while removing the two structures that repeat
+    # requirement source text and candidate evidence for every vacancy.
+    assessment = payload.get("fit_assessment")
+    if isinstance(assessment, dict):
+        payload["fit_assessment"] = {
+            key: value for key, value in assessment.items()
+            if key not in {"structured_requirements", "category_evidence"}
+        }
+    if payload.get("screening_queue") == "strong_shortlist":
+        payload["recommended_action"] = "apply"
+    elif payload.get("review_disposition") == "human_review":
+        payload["recommended_action"] = "review_now"
+    elif payload.get("review_disposition") in {"verification_backlog", "cold_verification_backlog"}:
+        payload["recommended_action"] = "await_verification"
+    else:
+        payload["recommended_action"] = "review"
     for field in ("url", "original_source_url", "final_url", "canonical_url", "canonical_employer_url"):
         payload[field] = sanitize_public_url(str(payload.get(field) or ""))
     if payload.get("verification_reason") not in PUBLIC_VERIFICATION_REASONS:
         payload["verification_reason"] = "other_sanitized_failure"
     return payload
+
+
+def _job_references(jobs: list[Job]) -> list[str]:
+    return [stable_identity_hash(job) for job in jobs]
+
+
+def report_section(payload: dict, section: str) -> list[dict]:
+    """Read both legacy full-record sections and schema-v2 ID references."""
+    rows = payload.get(section, [])
+    if not isinstance(rows, list):
+        return []
+    if not rows or isinstance(rows[0], dict):
+        return [row for row in rows if isinstance(row, dict)]
+    records = [
+        row for key in ("jobs", "review_queue")
+        for row in payload.get(key, [])
+        if isinstance(row, dict)
+    ]
+    by_reference = {
+        str(row.get("record_key") or row.get("id")): row
+        for row in records if row.get("record_key") is not None or row.get("id") is not None
+    }
+    return [by_reference[str(reference)] for reference in rows if str(reference) in by_reference]
+
+
+def _atomic_write(path: Path, content: bytes) -> None:
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_bytes(content)
+    temporary.replace(path)
 
 
 def _public_verification_reason(job: Job) -> str:
@@ -136,6 +190,7 @@ def write_reports(
         )),
     }
     payload = {
+        "schema_version": PUBLIC_REPORT_SCHEMA_VERSION,
         "generated_at": generated_at(),
         "count": len(jobs),
         "new_count": sum(job.is_new for job in jobs),
@@ -165,19 +220,22 @@ def write_reports(
         },
         "operational_metrics": operational_metrics,
         "queue_health": operational_metrics.get("queue_health", {}),
+        # Each full vacancy is serialized once. Secondary queue views contain
+        # exact vacancy IDs and can be resolved with report_section().
         "jobs": [_public_job_dict(job) for job in jobs],
-        "needs_verification": [_public_job_dict(job) for job in needs_verification],
-        "strong_shortlist": [_public_job_dict(job) for job in jobs],
         "review_queue": [_public_job_dict(job) for job in needs_verification],
-        "human_review": [_public_job_dict(job) for job in human_review],
-        "verification_backlog": [_public_job_dict(job) for job in verification_backlog],
-        "cold_verification_backlog": [_public_job_dict(job) for job in cold_verification_backlog],
+        "needs_verification": _job_references(needs_verification),
+        "strong_shortlist": _job_references(jobs),
+        "human_review": _job_references(human_review),
+        "verification_backlog": _job_references(verification_backlog),
+        "cold_verification_backlog": _job_references(cold_verification_backlog),
     }
-    (output_dir / "jobs.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    with (output_dir / "jobs.csv").open("w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(_public_job_dict(job) for job in all_reported)
+    json_bytes = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    csv_buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(csv_buffer, fieldnames=FIELDS, extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(_public_job_dict(job) for job in all_reported)
+    csv_bytes = csv_buffer.getvalue().encode("utf-8-sig")
     lines = [
         "# Latest matching jobs",
         "",
@@ -320,4 +378,12 @@ def write_reports(
             "Full backlog records remain available in JSON and CSV.",
             "",
         ]
-    (output_dir / "latest.md").write_text("\n".join(lines), encoding="utf-8")
+    markdown_bytes = "\n".join(lines).encode("utf-8")
+    artifacts = {
+        "jobs.json": json_bytes,
+        "jobs.csv": csv_bytes,
+        "latest.md": markdown_bytes,
+    }
+    validate_payload_sizes(artifacts)
+    for name, content in artifacts.items():
+        _atomic_write(output_dir / name, content)

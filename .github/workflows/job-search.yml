@@ -67,6 +67,13 @@ jobs:
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
           THEMUSE_API_KEY: ${{ secrets.THEMUSE_API_KEY }}
         run: python -m job_search run
+      - name: Validate publication size
+        id: publication
+        if: steps.search.outcome == 'success'
+        run: |
+          python -m job_search.publication check \
+            output/latest.md output/jobs.json output/jobs.csv \
+            data/seen_jobs.json data/verification_state.json
       - name: Add health and report summary
         if: always()
         shell: bash
@@ -80,10 +87,12 @@ jobs:
             echo "The previous good report was preserved. Inspect source-health diagnostics in the job log." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Notify Slack when configured
-        if: success()
+        if: always()
         continue-on-error: true
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JOB_SEARCH_RUN_OUTCOME: ${{ steps.search.outcome }}
+          JOB_SEARCH_PUBLICATION_OUTCOME: ${{ steps.publication.outcome }}
         run: python -m job_search.notify
       - name: Commit reports safely
         if: success()
@@ -92,6 +101,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -m job_search.publication check \
+            output/latest.md output/jobs.json output/jobs.csv \
+            data/seen_jobs.json data/verification_state.json
           git add -- output/latest.md output/jobs.json output/jobs.csv data/seen_jobs.json data/verification_state.json
           if git diff --cached --quiet; then
             echo "No public report changes to commit."
@@ -101,8 +113,15 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git rebase origin/main
-            if git push origin HEAD:main; then
+            if push_output=$(git push origin HEAD:main 2>&1); then
+              printf '%s\n' "$push_output"
               exit 0
+            fi
+            printf '%s\n' "$push_output" >&2
+            classification=$(printf '%s' "$push_output" | python -m job_search.publication classify-push)
+            if [ "$classification" != "retryable" ]; then
+              echo "Permanent publication failure; not retrying." >&2
+              exit 1
             fi
             echo "Push raced with a main update; retrying ($attempt/3)."
           done
