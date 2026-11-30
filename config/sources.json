@@ -17,9 +17,9 @@
     {"id":"ashby/deel","type":"ashby","enabled":true,"employer_name":"Deel","board_id":"deel","source_type":"direct_employer","source_priority":100,"expected_location_coverage":"global remote","compensation_provenance":"employer_posted"},
     {"id":"remoteok/public","type":"remoteok","enabled":true,"source_type":"job_board","source_priority":50,"expected_location_coverage":"global remote","compensation_provenance":"source_reported"},
     {"id":"remotive/public","type":"remotive","enabled":true,"source_type":"job_board","source_priority":50,"expected_location_coverage":"global remote","compensation_provenance":"source_reported"},
-    {"id":"arbeitnow/public","type":"arbeitnow","enabled":true,"source_type":"job_board","source_priority":45,"expected_location_coverage":"global","compensation_provenance":"not_available"},
+    {"id":"arbeitnow/public","type":"arbeitnow","enabled":false,"source_type":"job_board","source_priority":45,"expected_location_coverage":"global","compensation_provenance":"not_available"},
     {"id":"himalayas/public","type":"himalayas","enabled":true,"source_type":"job_board","source_priority":55,"query_group":"career_targets","expected_location_coverage":"global remote with restrictions","compensation_provenance":"source_reported"},
-    {"id":"themuse/public","type":"themuse","enabled":true,"source_type":"job_board","source_priority":55,"expected_location_coverage":"global","compensation_provenance":"not_available"},
+    {"id":"themuse/public","type":"themuse","enabled":false,"source_type":"job_board","source_priority":55,"expected_location_coverage":"global","compensation_provenance":"not_available"},
     {"id":"adzuna/india","type":"adzuna","enabled":true,"source_type":"aggregator","source_priority":20,"query_group":"career_targets","required_env":["ADZUNA_APP_ID","ADZUNA_APP_KEY"],"expected_location_coverage":"India","compensation_provenance":"aggregator_estimate"},
     {"id":"jooble/india","type":"jooble","enabled":true,"source_type":"aggregator","source_priority":20,"query_group":"career_targets","required_env":["JOOBLE_API_KEY"],"expected_location_coverage":"India","compensation_provenance":"aggregator_estimate"}
   ]
