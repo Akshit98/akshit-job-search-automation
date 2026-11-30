@@ -274,6 +274,19 @@ class ReviewDispositionTests(unittest.TestCase):
         self.assertEqual([job.id for job in backlog], ["low"])
         self.assertEqual([job.id for job in cold_jobs], ["cold"])
 
+    def test_stale_unverified_jobs_remain_in_backlog(self):
+        fresh = make_job("fresh", 30, age=30)
+        boundary = make_job("boundary", 30, age=60)
+        stale = make_job("stale", 50, age=61)
+        active = make_job("active-old", 40, age=100)
+        for job in (fresh, boundary, stale):
+            job.active_status = "unverified"
+        active.active_status = "active"
+        human, backlog, cold = assign_review_dispositions([stale, boundary, fresh, active], empty_state(), human_limit=2)
+        self.assertEqual({j.id for j in human}, {"fresh", "active-old"})
+        self.assertEqual({j.id for j in backlog}, {"boundary", "stale"})
+        self.assertEqual(cold, [])
+
     def test_old_verified_official_job_is_not_cold(self):
         job = make_job("official", 40, age=500, source_type="direct_employer")
         job.active_status = "active"
