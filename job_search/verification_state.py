@@ -488,15 +488,16 @@ def update_verification_state(state: dict[str, Any], *, attempted: list[Job], de
 
 def assign_review_dispositions(review_jobs: list[Job], state: dict[str, Any], *, human_limit: int = 20):
     cold = [j for j in review_jobs if j.source_type == "aggregator" and j.active_status == "unverified" and (j.listing_age_days or 0) > 365]
-    normal = [j for j in review_jobs if j not in cold]
-    ranked = sorted(normal, key=lambda j: verification_priority_key(j, state.get("jobs", {}).get(stable_identity_hash(j, state))))
+    stale = [j for j in review_jobs if j not in cold and j.active_status == "unverified" and (j.listing_age_days or 0) > 60]
+    normal = [j for j in review_jobs if j not in cold and j not in stale]
+    ranked = sorted(normal, key=lambda j: (j.active_status != "active" and (j.listing_age_days or 0) > 30, verification_priority_key(j, state.get("jobs", {}).get(stable_identity_hash(j, state)))))
     mandatory = [j for j in ranked if j.active_status == "active" or strong_capable(j)]
     human_ids = {stable_identity_hash(j, state) for j in mandatory}
     for job in ranked:
         if len(human_ids) >= max(human_limit, len(mandatory)): break
         human_ids.add(stable_identity_hash(job, state))
     human = [j for j in ranked if stable_identity_hash(j, state) in human_ids]
-    backlog = [j for j in ranked if stable_identity_hash(j, state) not in human_ids]
+    backlog = [j for j in ranked if stable_identity_hash(j, state) not in human_ids] + stale
     for job in human: job.review_disposition = "human_review"
     for job in backlog: job.review_disposition = "verification_backlog"
     for job in cold: job.review_disposition = "cold_verification_backlog"
