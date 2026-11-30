@@ -47,6 +47,8 @@ class Job:
     published_at: str = ""
     location_tier: str = ""
     international_eligibility: str = "not_assessed"
+    eligibility_category: str = ""
+    opportunity_tier: int = 6
     screening_score: int = 0
     screening_reasons: list[str] | None = None
     ats_similarity: int | None = None
@@ -319,7 +321,7 @@ def screening_score(job: Job, profile: dict[str, Any]) -> tuple[int, list[str]]:
         target = float(profile.get("full_time_salary_target_lpa", 10)) * 100_000
         if job.annual_inr >= target:
             job.compensation_assessment = "meets_target"
-            score += 6
+            score += 6 if not profile.get("broad_discovery") else 0
         else:
             job.compensation_assessment = "below_target"
             score -= 8 if not profile.get("broad_discovery") else 0
@@ -485,9 +487,22 @@ def assign_screening_queue(job: Job, profile: dict[str, Any] | None = None) -> s
     review_threshold = int(thresholds.get("review_queue", 30))
     broad = (profile or {}).get("broad_discovery", False)
     relevant = bool(job.title_relevance or len(job.skill_overlap or []) >= 2 or any(reason.startswith("description relevance:") for reason in (job.screening_reasons or [])))
-    if broad and job.international_eligibility in {"sponsorship_unavailable", "remote_geographic_restriction"}:
+    if broad:
+        if job.eligibility_category in {"F", "G", "H"} or job.evidence_quality == "insufficient":
+            job.opportunity_tier = 6
+        elif is_internship(job) or re.search(r"\b(?:trainee|apprentice|graduate programme|graduate program|returnship)\b", job.title.lower()):
+            job.opportunity_tier = 5
+        elif job.hard_excluded or job.exclusion_signals:
+            job.opportunity_tier = 4
+        elif job.screening_score >= strong_threshold and job.title_relevance:
+            job.opportunity_tier = 1
+        elif len(job.skill_overlap or []) >= 2:
+            job.opportunity_tier = 2
+        else:
+            job.opportunity_tier = 3
+    if broad and job.eligibility_category == "H":
         job.screening_queue = "suppressed"
-    elif broad and relevant and (job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown" or job.international_eligibility == "eligibility_requires_verification" or job.screening_score < review_threshold):
+    elif broad and relevant and (job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown" or job.eligibility_category in {"F", "G"} or job.screening_score < review_threshold):
         job.screening_queue = "review_queue"
     elif job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown":
         job.screening_queue = "suppressed"
@@ -690,6 +705,7 @@ def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
         job.location_tier = "international_or_eligibility_unknown"
     if broad:
         job.international_eligibility = international_eligibility(job)
+        job.eligibility_category = {"india_location": "A", "remote_india_possible": "G", "sponsorship_advertised": "F", "sponsorship_unavailable": "H", "remote_geographic_restriction": "H"}.get(job.international_eligibility, "G" if "remote" in f"{job.location} {job.workplace}".lower() else "F")
     internship = is_internship(job)
     title = job.title.lower()
     full_text = f"{job.title} {job.description}"
