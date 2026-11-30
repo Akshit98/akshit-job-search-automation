@@ -1,12 +1,12 @@
 # Latest matching jobs
 
-Generated: 2026-11-30T08:56:32+00:00
+Generated: 2026-11-30T09:03:34+00:00
 Strong shortlist: 0 (0 NEW)
 Review queue: 171
 Human review: 20
 Verification backlog: 130
 Cold verification backlog: 21
-Suppressed: 5139
+Suppressed: 5148
 
 Screening scores are automated prioritization signals. Actual Hiring Fit is a separate evidence-based assessment and is shown only when the job description contains sufficient detail.
 
@@ -24,7 +24,7 @@ Adzuna: 165 | Jobgether: 3 | Jooble: 2 | lever: 1
 - lever/sprinto: successful — collection(raw 29, exact-ID duplicates 0); eligibility(eligible 25, rejected 4, hard exclusions subset 15); canonical dedup(non-canonical 0); verification(submitted 0, active 1, closed 0, unresolved 0); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 28)
 - lever/cprime: successful — collection(raw 7, exact-ID duplicates 0); eligibility(eligible 3, rejected 4, hard exclusions subset 2); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 7)
 - lever/jumpcloud: successful — collection(raw 34, exact-ID duplicates 0); eligibility(eligible 15, rejected 19, hard exclusions subset 12); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 34)
-- lever/jobgether: successful — collection(raw 3769, exact-ID duplicates 0); eligibility(eligible 118, rejected 3651, hard exclusions subset 69); canonical dedup(non-canonical 1); verification(submitted 1, active 0, closed 0, unresolved 3); final(strong 0, review 3, visible 3, suppressed raw-minus-visible 3766)
+- lever/jobgether: successful — collection(raw 3778, exact-ID duplicates 0); eligibility(eligible 120, rejected 3658, hard exclusions subset 71); canonical dedup(non-canonical 1); verification(submitted 0, active 0, closed 0, unresolved 3); final(strong 0, review 3, visible 3, suppressed raw-minus-visible 3775)
 - ashby/deel: zero_results — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0)
 - remoteok/public: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 2, rejected 98, hard exclusions subset 2); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 100)
 - remotive/public: successful — collection(raw 16, exact-ID duplicates 0); eligibility(eligible 1, rejected 15, hard exclusions subset 1); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 16)
@@ -45,8 +45,8 @@ Adzuna: 165 | Jobgether: 3 | Jooble: 2 | lever: 1
 
 ## Production metrics
 
-- Verification: candidates 171, submitted 1, deferred by cap 0, skipped by backoff 148, cached active 1, HTTP requests 2, redirects 0, unsafe destinations rejected 0
-- Deduplication: raw 5310, exact-ID removed 456, canonical removed 65, groups 179
+- Verification: candidates 171, submitted 0, deferred by cap 0, skipped by backoff 149, cached active 1, HTTP requests 0, redirects 0, unsafe destinations rejected 0
+- Deduplication: raw 5319, exact-ID removed 456, canonical removed 65, groups 179
 
 ## Strong shortlist
 
@@ -110,7 +110,7 @@ ATS/Resume Similarity: 20/100
 
 ### [Data Quality Analyst](https://www.adzuna.in/details/5955047161)
 
-CES Usa Inc | Source: Adzuna | Hyderabad, Telangana | hyderabad | Screening 43/100 | unverified | recent (23 days old) | Pay not disclosed
+CES Usa Inc | Source: Adzuna | Hyderabad, Telangana | hyderabad | Screening 43/100 | unverified | recent (24 days old) | Pay not disclosed
 
 Why: title/function relevance: primary — data quality; verified candidate-skill overlap: data quality; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: partial; pay not disclosed; no score penalty; eligible location: hyderabad; freshness: recent; verification: unverified; screening queue: review_queue
 
@@ -237,8 +237,8 @@ ATS/Resume Similarity: 12/100
 ## Verification backlog
 
 - Total: 151
-- NEW: 1
-- Awaiting retry: 129
+- NEW: 0
+- Awaiting retry: 130
 - Budget deferred: 0
 - Cold stale aggregator: 21
 - Freshness: 0-30: 56, 31-60: 28, 61-90: 19, 91-365: 27, >365: 21
