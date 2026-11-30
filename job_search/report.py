@@ -78,6 +78,11 @@ def _public_errors(errors: list[str]) -> list[str]:
 
 def _public_job_dict(job: Job) -> dict:
     payload = job.to_dict()
+    # Public reports are summaries, not a duplicate archive of full job descriptions.
+    payload["description"] = str(payload.get("description") or "")[:2000]
+    # Preserve scores and gap summaries; omit bulky per-requirement evidence.
+    if "fit_assessment" in payload:
+        payload["fit_assessment"] = None
     for field in ("url", "original_source_url", "final_url", "canonical_url", "canonical_employer_url"):
         payload[field] = sanitize_public_url(str(payload.get(field) or ""))
     if payload.get("verification_reason") not in PUBLIC_VERIFICATION_REASONS:
@@ -168,7 +173,7 @@ def write_reports(
         "verification_backlog": [_public_job_dict(job) for job in verification_backlog],
         "cold_verification_backlog": [_public_job_dict(job) for job in cold_verification_backlog],
     }
-    (output_dir / "jobs.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    (output_dir / "jobs.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     with (output_dir / "jobs.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, extrasaction="ignore")
         writer.writeheader()
