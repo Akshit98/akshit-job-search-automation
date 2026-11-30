@@ -8,7 +8,9 @@ import time
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import quote, urlencode
+from html import unescape
+from html.parser import HTMLParser
+from urllib.parse import quote, urlencode, urljoin, urlparse
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
@@ -63,7 +65,7 @@ def _apply_metadata(jobs: list[Job], metadata: str | dict[str, Any], source_name
     board_id = _identifier(metadata)
     source_id = str(meta.get("id") or f"{source_name}/{board_id or 'public'}")
     for job in jobs:
-        default_type = "direct_employer" if source_name in ("greenhouse", "lever", "ashby", "workday", "smartrecruiters") else "aggregator" if source_name in ("adzuna", "jooble") else "job_board"
+        default_type = "direct_employer" if source_name in ("greenhouse", "lever", "ashby", "workday", "smartrecruiters", "oracle", "phenom", "html_career") else "aggregator" if source_name in ("adzuna", "jooble") else "job_board"
         job.source_type = str(meta.get("source_type") or default_type)
         employer = clean_text(meta.get("employer_name"))
         if employer and job.source_type != "aggregator":
@@ -415,6 +417,407 @@ def smartrecruiters(site: str | dict[str, Any]) -> list[Job]:
                 break
     return _apply_metadata(jobs, site, "smartrecruiters")
 
+
+
+def get_html(url: str, expected_host: str = "") -> str:
+    request = Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    )
+    with urlopen(request, timeout=25) as response:
+        final_host = urlparse(response.geturl()).hostname or ""
+        if expected_host and final_host.lower() != expected_host.lower():
+            raise ValueError("career page redirected outside its configured host")
+        return response.read(2_000_000).decode("utf-8", errors="replace")
+
+
+def _career_plain(value: Any) -> str:
+    return clean_text(unescape(re.sub(r"<[^>]+>", " ", str(value or ""))))
+
+class _CareerPageParser(HTMLParser):
+    """Read bounded, public, server-rendered career listings and job pages."""
+
+    _BLOCK_TAGS = {
+        "address", "article", "br", "dd", "div", "dl", "dt", "footer", "h1",
+        "h2", "h3", "header", "li", "main", "p", "section", "tr", "td", "th",
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links: list[dict[str, str]] = []
+        self.rows: list[dict[str, Any]] = []
+        self.text_parts: list[str] = []
+        self.headings: list[str] = []
+        self.meta: dict[str, str] = {}
+        self.jsonld: list[str] = []
+        self._anchor: dict[str, Any] | None = None
+        self._row: dict[str, Any] | None = None
+        self._title_parts: list[str] | None = None
+        self._heading_parts: list[str] | None = None
+        self._script_parts: list[str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {key.lower(): value or "" for key, value in attrs}
+        if tag in self._BLOCK_TAGS:
+            self.text_parts.append("\n")
+        if tag == "tr" and self._row is None:
+            self._row = {"text": [], "links": []}
+        if tag == "a" and values.get("href"):
+            self._anchor = {"href": values["href"], "text": []}
+        if tag == "title":
+            self._title_parts = []
+        if tag in ("h1", "h2"):
+            self._heading_parts = []
+        if tag == "meta":
+            key = (values.get("name") or values.get("property") or "").strip().lower()
+            if key and values.get("content"):
+                self.meta[key] = values["content"]
+        if tag == "script" and values.get("type", "").lower() == "application/ld+json":
+            self._script_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._script_parts is not None:
+            self._script_parts.append(data)
+            return
+        if self._title_parts is not None:
+            self._title_parts.append(data)
+        if self._heading_parts is not None:
+            self._heading_parts.append(data)
+        if self._anchor is not None:
+            self._anchor["text"].append(data)
+        if self._row is not None:
+            self._row["text"].append(data)
+        self.text_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a" and self._anchor is not None:
+            link = {
+                "href": str(self._anchor.get("href") or ""),
+                "text": clean_text(" ".join(self._anchor["text"])),
+                "row_text": clean_text(" ".join(self._row["text"])) if self._row is not None else "",
+            }
+            self.links.append(link)
+            if self._row is not None:
+                self._row["links"].append(link)
+            self._anchor = None
+        if tag == "tr" and self._row is not None:
+            self.rows.append({
+                "text": clean_text(" ".join(self._row["text"])),
+                "links": self._row["links"],
+            })
+            self._row = None
+        if tag == "title" and self._title_parts is not None:
+            self.meta["__title"] = clean_text(" ".join(self._title_parts))
+            self._title_parts = None
+        if tag in ("h1", "h2") and self._heading_parts is not None:
+            heading = clean_text(" ".join(self._heading_parts))
+            if heading:
+                self.headings.append(heading)
+            self._heading_parts = None
+        if tag == "script" and self._script_parts is not None:
+            raw = "".join(self._script_parts).strip()
+            if raw:
+                self.jsonld.append(raw)
+            self._script_parts = None
+
+
+def _find_jsonld_job_posting(value: Any) -> dict[str, Any] | None:
+    if isinstance(value, dict):
+        job_type = value.get("@type")
+        types = [job_type] if isinstance(job_type, str) else job_type if isinstance(job_type, list) else []
+        if any(str(item).lower() == "jobposting" for item in types):
+            return value
+        for child in value.values():
+            found = _find_jsonld_job_posting(child)
+            if found:
+                return found
+    elif isinstance(value, list):
+        for child in value:
+            found = _find_jsonld_job_posting(child)
+            if found:
+                return found
+    return None
+
+
+def _career_jsonld(parser: _CareerPageParser) -> dict[str, Any]:
+    for raw in parser.jsonld:
+        try:
+            value = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        posting = _find_jsonld_job_posting(value)
+        if posting:
+            return posting
+    return {}
+
+
+def _career_location(posting: dict[str, Any]) -> str:
+    value = posting.get("jobLocation") or posting.get("jobLocationType") or ""
+    entries = value if isinstance(value, list) else [value]
+    locations = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            if isinstance(entry, str):
+                locations.append(clean_text(entry))
+            continue
+        address = entry.get("address") or {}
+        if not isinstance(address, dict):
+            address = {}
+        text = ", ".join(part for part in (
+            clean_text(entry.get("name")),
+            clean_text(address.get("addressLocality")),
+            clean_text(address.get("addressRegion")),
+            clean_text(address.get("addressCountry")),
+        ) if part)
+        if text:
+            locations.append(text)
+    return clean_text("; ".join(dict.fromkeys(locations)))
+
+
+def _career_labeled_value(text: str, labels: tuple[str, ...]) -> str:
+    lines = [clean_text(line) for line in text.splitlines() if clean_text(line)]
+    for index, line in enumerate(lines):
+        for label in labels:
+            match = re.match(rf"^(?:[•·]\s*)?{re.escape(label)}\s*:?\s*(.*)$", line, flags=re.I)
+            if match and match.group(1):
+                return clean_text(match.group(1))
+            if match and index + 1 < len(lines):
+                return clean_text(lines[index + 1])
+    return ""
+
+
+def _career_detail(url: str, fallback_title: str, row_text: str, expected_host: str) -> dict[str, str]:
+    html = get_html(url, expected_host=expected_host)
+    parser = _CareerPageParser()
+    parser.feed(html)
+    posting = _career_jsonld(parser)
+    page_text = "".join(parser.text_parts)
+    page_text = re.split(r"Cookie Consent Manager|Cookie Preferences", page_text, maxsplit=1, flags=re.I)[0]
+    title = clean_text(posting.get("title") or (parser.headings[0] if parser.headings else "") or parser.meta.get("__title") or fallback_title)
+    title = re.sub(r"^(?:Job Title\s*:\s*)", "", title, flags=re.I).strip()
+    identifier = posting.get("identifier") or {}
+    if isinstance(identifier, dict):
+        identifier = identifier.get("value") or identifier.get("name") or ""
+    if not identifier:
+        match = re.search(
+            r"\b(?:job\s*(?:requisition\s*)?(?:id|number|identification)|requisition\s*(?:id|number))\s*[:#]?\s*([A-Z0-9][A-Z0-9_-]{2,})",
+            page_text, flags=re.I,
+        )
+        identifier = match.group(1) if match else ""
+    if not identifier:
+        parts = [part for part in urlparse(url).path.split("/") if part]
+        identifier = parts[-1] if parts else url
+    location = _career_location(posting) or _career_labeled_value(page_text, ("Location", "Location(s)", "Locations"))
+    if not location and row_text:
+        match = re.search(r"\b([A-Z][A-Za-z.' -]{1,45},\s*(?:IN|India))\b", row_text)
+        location = clean_text(match.group(1)) if match else ""
+    description = _career_plain(posting.get("description") or parser.meta.get("description") or parser.meta.get("og:description"))
+    if not description:
+        start = page_text.lower().find(title.lower()) if title else -1
+        description = clean_text(page_text[start:] if start >= 0 else page_text)
+    employment = posting.get("employmentType") or ""
+    if isinstance(employment, list):
+        employment = ", ".join(clean_text(item) for item in employment)
+    workplace = clean_text(posting.get("jobLocationType") or "")
+    if not workplace and "remote" in f"{location} {page_text[:4000]}".lower():
+        workplace = "Remote"
+    published = clean_text(posting.get("datePosted") or _career_labeled_value(page_text, ("Posting Date", "Posted since")))
+    return {
+        "id": clean_text(identifier), "title": title, "location": location,
+        "description": description[:40000], "employment_type": clean_text(employment),
+        "workplace": workplace, "published_at": published,
+    }
+
+
+def html_career(site: str | dict[str, Any]) -> list[Job]:
+    """Collect bounded public postings from server-rendered employer career pages."""
+    meta = site if isinstance(site, dict) else {}
+    search_url = clean_text(meta.get("search_url"))
+    if not search_url.startswith("https://"):
+        raise ValueError("HTML career source requires an HTTPS search_url")
+    expected_host = urlparse(search_url).hostname or ""
+    if not expected_host:
+        raise ValueError("HTML career source requires a public host")
+    job_pattern = clean_text(meta.get("job_link_pattern"))
+    if not job_pattern:
+        raise ValueError("HTML career source requires job_link_pattern")
+    pagination_pattern = clean_text(meta.get("pagination_link_pattern"))
+    max_pages = min(max(int(meta.get("max_pages", 3)), 1), 10)
+    max_details = min(max(int(meta.get("max_detail_requests", 20)), 1), 50)
+    page_queue = [search_url]
+    seen_pages: set[str] = set()
+    listings: dict[str, dict[str, str]] = {}
+    while page_queue and len(seen_pages) < max_pages:
+        page_url = page_queue.pop(0)
+        if page_url in seen_pages:
+            continue
+        seen_pages.add(page_url)
+        parser = _CareerPageParser()
+        parser.feed(get_html(page_url, expected_host=expected_host))
+        next_pages = []
+        for link in parser.links:
+            href = urljoin(page_url, link["href"])
+            parsed = urlparse(href)
+            if parsed.scheme != "https" or (parsed.hostname or "").lower() != expected_host.lower():
+                continue
+            if re.search(job_pattern, parsed.path, flags=re.I):
+                if href not in listings:
+                    listings[href] = {"title": link["text"], "row_text": link["row_text"]}
+            elif pagination_pattern and re.search(pagination_pattern, parsed.path, flags=re.I):
+                if href not in seen_pages:
+                    next_pages.append(href)
+        for href in next_pages:
+            if href not in page_queue and len(seen_pages) + len(page_queue) < max_pages:
+                page_queue.append(href)
+    jobs: list[Job] = []
+    for url, listing in list(listings.items())[:max_details]:
+        try:
+            detail = _career_detail(url, listing["title"], listing["row_text"], expected_host)
+        except (HTTPError, URLError, TimeoutError, socket.timeout, ValueError):
+            detail = {
+                "id": "", "title": listing["title"], "location": "",
+                "description": "", "employment_type": "", "workplace": "",
+                "published_at": "",
+            }
+        title = clean_text(detail.get("title") or listing["title"])
+        if not title:
+            continue
+        job_id = clean_text(detail.get("id") or url)
+        jobs.append(Job(
+            id=f"html_career:{meta.get('id') or expected_host}:{job_id}",
+            source="html_career", company=clean_text(meta.get("employer_name") or expected_host),
+            title=title, location=clean_text(detail.get("location")), workplace=clean_text(detail.get("workplace")),
+            description=clean_text(detail.get("description")), url=url,
+            employment_type=clean_text(detail.get("employment_type")),
+            published_at=clean_text(detail.get("published_at")),
+        ))
+    return _apply_metadata(jobs, site, "html_career")
+
+
+def phenom(site: str | dict[str, Any]) -> list[Job]:
+    """Collect bounded public job postings from a Phenom-powered career page."""
+    meta = site if isinstance(site, dict) else {}
+    host = clean_text(meta.get("host")).rstrip("/")
+    if not host.startswith("https://"):
+        raise ValueError("Phenom source requires an HTTPS host")
+    page_size = min(max(int(meta.get("page_size", 100)), 1), 100)
+    max_pages = min(max(int(meta.get("max_pages", 3)), 1), 10)
+    endpoint = f"{host}/widgets"
+    jobs: list[Job] = []
+    seen: set[str] = set()
+    for page in range(max_pages):
+        payload = _expect_dict(post_json(endpoint, {
+            "ddoKey": "refineSearch", "jobs": True, "from": page * page_size,
+            "size": page_size, "sort": {"order": "desc", "field": "dateCreated"},
+        }), "Phenom")
+        search = _expect_dict(payload.get("refineSearch") or {}, "Phenom refine search")
+        data = _expect_dict(search.get("data") or {}, "Phenom search data")
+        items = _expect_items(data.get("jobs") or [], "Phenom jobs")
+        if not items:
+            break
+        for item in items:
+            job_id = clean_text(item.get("jobId") or item.get("id") or item.get("reqId") or item.get("requisitionId"))
+            if not job_id or job_id in seen:
+                continue
+            seen.add(job_id)
+            locations = item.get("locations") or item.get("location") or item.get("primaryLocation") or ""
+            if isinstance(locations, list):
+                location = ", ".join(clean_text(
+                    part if isinstance(part, str) else ", ".join(
+                        clean_text(part.get(key)) for key in ("city", "state", "country", "name") if part.get(key)
+                    )
+                ) for part in locations)
+            elif isinstance(locations, dict):
+                location = ", ".join(clean_text(locations.get(key)) for key in ("city", "state", "country", "name") if locations.get(key))
+            else:
+                location = clean_text(locations)
+            description = item.get("description") or item.get("jobDescription") or item.get("descriptionText") or ""
+            req_id = clean_text(item.get("reqId") or item.get("requisitionId") or job_id)
+            url = clean_text(item.get("jobUrl") or item.get("url") or item.get("applyUrl"))
+            if not url:
+                url = f"{host}/global/en/job/{quote(job_id, safe='')}"
+            workplace = clean_text(item.get("workplaceType") or item.get("remoteType") or "")
+            jobs.append(Job(
+                id=f"phenom:{clean_text(meta.get('board_id') or meta.get('employer_name') or host)}:{req_id}",
+                source="phenom", company=clean_text(meta.get("employer_name") or item.get("companyName") or "Phenom employer"),
+                title=clean_text(item.get("title") or item.get("jobTitle") or item.get("displayJobTitle")),
+                location=location, workplace=workplace, description=_career_plain(description),
+                url=url, employment_type=clean_text(item.get("employmentType") or item.get("jobType")),
+                published_at=clean_text(item.get("dateCreated") or item.get("postedDate") or item.get("datePosted")),
+            ))
+        if len(items) < page_size or (search.get("totalHits") is not None and (page + 1) * page_size >= int(search.get("totalHits") or 0)):
+            break
+    return _apply_metadata(jobs, site, "phenom")
+
+
+def oracle(site: str | dict[str, Any]) -> list[Job]:
+    """Collect bounded public requisitions from an Oracle Candidate Experience site."""
+    meta = site if isinstance(site, dict) else {}
+    host = clean_text(meta.get("host")).rstrip("/")
+    site_number = clean_text(meta.get("site_number"))
+    if not host.startswith("https://") or not site_number:
+        raise ValueError("Oracle source requires an HTTPS host and site_number")
+    page_size = min(max(int(meta.get("page_size", 100)), 1), 200)
+    max_pages = min(max(int(meta.get("max_pages", 3)), 1), 10)
+    endpoint = f"{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
+    jobs: list[Job] = []
+    seen: set[str] = set()
+    for page in range(max_pages):
+        finder = f"findReqs;siteNumber={site_number},limit={page_size},offset={page * page_size},sortBy=POSTING_DATES_DESC"
+        country_code = clean_text(meta.get("work_location_country_code"))
+        if country_code:
+            finder += f",workLocationCountryCode={country_code}"
+        params = {"onlyData": "true", "expand": "requisitionList.secondaryLocations", "finder": finder}
+        payload = _expect_dict(get_json(endpoint + "?" + urlencode(params)), "Oracle Recruiting")
+        envelopes = _expect_items(payload.get("items") or [], "Oracle Recruiting search")
+        if not envelopes:
+            break
+        envelope = envelopes[0]
+        items = _expect_items(envelope.get("requisitionList") or [], "Oracle Recruiting requisitions")
+        if not items:
+            break
+        for item in items:
+            job_id = clean_text(item.get("RequisitionId") or item.get("Id") or item.get("RequisitionNumber") or item.get("ExternalJobId"))
+            if not job_id or job_id in seen:
+                continue
+            seen.add(job_id)
+            title = clean_text(item.get("Title") or item.get("RequisitionTitle") or item.get("JobTitle"))
+            if not title:
+                continue
+            location = clean_text(item.get("PrimaryLocation") or item.get("Location"))
+            secondary = item.get("secondaryLocations") or item.get("SecondaryLocations") or []
+            if isinstance(secondary, list):
+                extra = []
+                for value in secondary:
+                    if isinstance(value, dict):
+                        place = clean_text(value.get("LocationName") or value.get("Location") or value.get("Name"))
+                    else:
+                        place = clean_text(value)
+                    if place and place.lower() not in location.lower():
+                        extra.append(place)
+                if extra:
+                    location = "; ".join([location, *extra]) if location else "; ".join(extra)
+            job_url = clean_text(item.get("ExternalUrl") or item.get("JobUrl") or item.get("PostingUrl"))
+            if not job_url:
+                job_url = f"{clean_text(meta.get('career_host') or host)}/en/sites/{quote(site_number, safe='')}/job/{quote(job_id, safe='')}"
+            workplace = clean_text(item.get("WorkplaceType") or item.get("workplaceType") or "")
+            jobs.append(Job(
+                id=f"oracle:{site_number}:{job_id}", source="oracle",
+                company=clean_text(meta.get("employer_name") or "Oracle employer"), title=title,
+                location=location, workplace=workplace,
+                description=_career_plain(item.get("ExternalDescriptionStr") or item.get("ShortDescriptionStr") or item.get("Description") or item.get("JobDescription")),
+                url=job_url, employment_type=clean_text(item.get("JobType") or item.get("EmploymentType")),
+                published_at=clean_text(item.get("PostingStartDate") or item.get("PostingDate") or item.get("PostedDate")),
+            ))
+        if len(items) < page_size:
+            break
+    return _apply_metadata(jobs, site, "oracle")
+
+
 def remoteok(_: str) -> list[Job]:
     data = get_json("https://remoteok.com/api")
     jobs = []
@@ -591,7 +994,7 @@ def validate_source_config(config: dict[str, Any]) -> None:
     if config.get("schema_version") != 2 or not isinstance(config.get("sources"), list):
         raise ValueError("sources.json must use structured schema_version 2")
     required = {"id", "type", "enabled", "source_type"}
-    known = {"greenhouse", "lever", "ashby", "workday", "smartrecruiters", "yello", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
+    known = {"greenhouse", "lever", "ashby", "workday", "smartrecruiters", "oracle", "phenom", "html_career", "yello", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
     ids: set[str] = set()
     for source in config["sources"]:
         missing = required.difference(source)
@@ -638,7 +1041,7 @@ def collect(config: dict[str, Any], include_diagnostics: bool = False):
     errors: list[str] = []
     diagnostics: list[SourceDiagnostic] = []
     handlers = {
-        "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workday": workday, "smartrecruiters": smartrecruiters, "yello": yello,
+        "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workday": workday, "smartrecruiters": smartrecruiters, "oracle": oracle, "phenom": phenom, "html_career": html_career, "yello": yello,
         "remoteok": remoteok, "remotive": remotive, "arbeitnow": arbeitnow,
         "himalayas": himalayas, "themuse": themuse, "adzuna": adzuna, "jooble": jooble,
     }
