@@ -356,7 +356,7 @@ def screening_score(job: Job, profile: dict[str, Any]) -> tuple[int, list[str]]:
         reasons.append("aggregator pay estimate excluded from screening score")
     else:
         reasons.append("pay not disclosed; no score penalty")
-    reasons.append("eligible location: " + (job.location_tier or "rejected"))
+    reasons.append("location classification: " + (job.location_tier or "rejected"))
     return max(0, min(100, score)), reasons
 
 
@@ -482,7 +482,11 @@ def assign_screening_queue(job: Job, profile: dict[str, Any] | None = None) -> s
     thresholds = (profile or {}).get("screening_queue_thresholds", {})
     strong_threshold = int(thresholds.get("strong_shortlist", 45))
     review_threshold = int(thresholds.get("review_queue", 30))
-    if job.hard_excluded or job.exclusion_signals:
+    broad = (profile or {}).get("broad_discovery", False)
+    relevant = bool(job.title_relevance or len(job.skill_overlap or []) >= 2 or any(reason.startswith("description relevance:") for reason in (job.screening_reasons or [])))
+    if broad and relevant and (job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown" or job.screening_score < review_threshold):
+        job.screening_queue = "review_queue"
+    elif job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown":
         job.screening_queue = "suppressed"
     elif job.screening_score < review_threshold:
         job.screening_queue = "suppressed"
@@ -654,8 +658,11 @@ def canonicalize_jobs(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]
 
 def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
     job.location_tier = location_tier(job) or ""
+    broad = profile.get("broad_discovery", False)
     if not job.location_tier:
-        return None
+        if not broad:
+            return None
+        job.location_tier = "international_or_eligibility_unknown"
     internship = is_internship(job)
     title = job.title.lower()
     full_text = f"{job.title} {job.description}"
@@ -689,7 +696,7 @@ def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
         f"{job.title} {job.description[:3000]}"
     )
     maximum_years = int(profile.get("maximum_required_experience_years", 5))
-    if job.minimum_experience_years is not None and job.minimum_experience_years > maximum_years:
+    if not broad and job.minimum_experience_years is not None and job.minimum_experience_years > maximum_years:
         return None
     job.annual_inr = annual_compensation_inr(f"{job.compensation} {job.description[:1200]}")
     if internship:
@@ -698,14 +705,14 @@ def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
         remote_threshold = int(profile.get("internship_min_monthly_inr_remote", legacy_threshold))
         onsite_threshold = int(profile.get("internship_min_monthly_inr_onsite", legacy_threshold))
         is_remote = job.location_tier in ("remote_india", "global_work_from_anywhere")
-        if job.monthly_inr is None:
+        if not broad and job.monthly_inr is None:
             return None
-        if is_remote and job.monthly_inr < remote_threshold:
+        if not broad and is_remote and job.monthly_inr < remote_threshold:
             return None
-        if not is_remote and job.monthly_inr <= onsite_threshold:
+        if not broad and not is_remote and job.monthly_inr <= onsite_threshold:
             return None
     else:
-        if any(term in employment_type for term in excluded_employment):
+        if not broad and any(term in employment_type for term in excluded_employment):
             return None
         contract_markers = (
             "employment type: contract",
@@ -714,7 +721,7 @@ def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
             "contract role",
             "independent contractor",
         )
-        if "contract" in employment_type or any(term in description_start for term in contract_markers):
+        if not broad and ("contract" in employment_type or any(term in description_start for term in contract_markers)):
             return None
     job.screening_score, job.screening_reasons = screening_score(job, profile)
     assign_screening_queue(job, profile)
