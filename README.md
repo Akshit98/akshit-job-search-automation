@@ -16,7 +16,7 @@ Location-restricted remote roles outside India are excluded. The tool never appl
 
 The profile uses Akshit's verified background through April 2026: approximately 39 months from the recorded non-overlapping dates, with 42 months retained separately as the user's reported presentation total. Relevant work covers data verification, market research, CRM data maintenance, sales support, and lead generation. The strongest evidence is:
 
-- 5,000+ U.S. healthcare-provider records verified against official licensing sources
+- 15,000+ U.S. healthcare-provider records verified; official licensing sources used for credential research
 - duplicate resolution, record merging, missing-data research, and QA review of 100-200 record batches
 - Salesforce and HubSpot use for CRM data maintenance and support, not administration or systems ownership
 - basic operational Excel/Google Sheets reporting and dataset work, not advanced Excel
@@ -34,7 +34,7 @@ The preferred experience band is 0-4 years. Roles requiring exactly 5 years may 
 
 ## Compensation quality
 
-The primary full-time target is INR 10 LPA or a realistic equivalent. Unpublished compensation does not reject an otherwise strong role. Employer-posted compensation below the target is visibly labelled and lowers the screening score. Aggregator estimates are shown as estimates but do not affect the score. Career value is a separate human-review signal and never offsets weak compensation or changes Actual Hiring Fit.
+The preferred full-time compensation range is INR 9–12 LPA, with INR 10 LPA retained as the automated screening target. Unpublished compensation does not reject an otherwise strong role. Employer-posted compensation below the target is visibly labelled and lowers the screening score. Aggregator estimates are shown as estimates but do not affect the score. Career value is a separate human-review signal and never offsets weak compensation or changes Actual Hiring Fit.
 
 Listings are labelled fresh (up to 7 days), recent (8-30 days), older, or unknown. Freshness affects ordering after screening score; an older vacancy remains eligible when it is officially active. Verified-active jobs scoring at least 45 can enter the **Strong shortlist** only when no exclusion applies and evidence is not insufficient. Jobs scoring 30–44, and higher-scoring jobs that remain unverified or evidence-thin, enter the **Review queue**. Jobs below 30 or carrying hard-exclusion signals are suppressed. Confirmed closed roles are removed.
 
