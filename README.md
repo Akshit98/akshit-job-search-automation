@@ -80,7 +80,7 @@ Application status, notes, and personal history stay in the ignored private loca
 
 ## Sources
 
-- ATS: Greenhouse, Lever, Ashby, Workday CXS, and SmartRecruiters. Direct employer sources include InMobi, HighLevel, Groww, six Workday boards, ServiceNow, ZoomInfo, GHX, and Dun & Bradstreet.
+- ATS: Greenhouse, Lever, Ashby, Workday CXS, and SmartRecruiters. Direct employer sources include InMobi, HighLevel, Groww, Workday employers, ServiceNow, ZoomInfo, GHX, and Dun & Bradstreet.
 - Public job boards: Remote OK, Remotive, Arbeitnow, Himalayas, The Muse
 - Optional aggregators: Adzuna and Jooble
 - Private companion automation: Gmail alerts from LinkedIn, Naukri, Indeed, Foundit, Glassdoor, Wellfound, and Instahyre
