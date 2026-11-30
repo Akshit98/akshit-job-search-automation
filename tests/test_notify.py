@@ -37,3 +37,25 @@ class SlackNotificationTests(unittest.TestCase):
     def test_reports_real_source_errors(self):
         payload = {"jobs": [], "errors": ["adzuna/: HTTP Error 500"]}
         self.assertIn("source warning", build_slack_message(payload))
+
+    def test_schema_v2_new_human_review_job_is_meaningful(self):
+        review = {
+            "id": "review-1", "is_new": True, "active_status": "unverified",
+            "title": "Business Operations Associate", "company": "Example",
+            "url": "https://example.test/review-1", "screening_score": 38,
+            "location_tier": "other_india",
+        }
+        payload = {
+            "schema_version": 2, "jobs": [], "review_queue": [review],
+            "human_review": ["review-1"], "errors": [],
+        }
+        message = build_slack_message(payload)
+        self.assertIn("1 new human-review role", message)
+        self.assertIn("Business Operations Associate", message)
+
+    def test_production_failure_is_reported_without_stale_job_details(self):
+        payload = {"jobs": [{"is_new": True, "title": "Stale previous role"}], "errors": []}
+        message = build_slack_message(payload, "generated reports exceeded publication safeguards")
+        self.assertIn("production failure", message)
+        self.assertIn("previous published report remains current", message)
+        self.assertNotIn("Stale previous role", message)

@@ -12,7 +12,7 @@ from .core import (
 )
 from .evidence import load_evidence
 from .fit import assess_job_fit
-from .report import write_reports
+from .report import report_section, write_reports
 from .sources import collect, prefer_source_job
 from .http_safe import MAX_VERIFICATION_JOBS, MAX_HTTP_REQUESTS
 from .tracking import ALLOWED_STATES, TrackingStore, actionable_jobs, resolve_private_state_path
@@ -410,7 +410,9 @@ def main(argv: list[str] | None = None) -> int:
         from .core import Job
         store = TrackingStore(resolve_private_state_path(ROOT), ROOT)
         payload = load_json(ROOT / "output" / "jobs.json")
-        jobs = [Job(**row) for row in payload["jobs"] + payload.get("human_review", [])]
+        rows = report_section(payload, "jobs") + report_section(payload, "human_review")
+        allowed = set(Job.__dataclass_fields__)
+        jobs = [Job(**{key: value for key, value in row.items() if key in allowed}) for row in rows]
         for job in actionable_jobs(jobs, store.load()):
             if job.screening_queue == "strong_shortlist" or job.review_disposition == "human_review":
                 print(f"{job.id} | {job.company} | {job.title} | {job.url}")

@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+from .report import report_section
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "output" / "jobs.json"
@@ -21,19 +23,28 @@ def hiring_fit_text(job: dict) -> str:
     return "Hiring fit: not assessed"
 
 
-def build_slack_message(payload: dict) -> str | None:
+def build_slack_message(payload: dict, failure_reason: str = "") -> str | None:
+    if failure_reason:
+        return f":rotating_light: *Job search production failure*: {failure_reason}. The previous published report remains current."
     new_jobs = [
-        job for job in payload.get("jobs", [])
+        job for job in report_section(payload, "jobs")
         if job.get("is_new") and job.get("active_status") == "active"
     ]
+    new_review = [job for job in report_section(payload, "human_review") if job.get("is_new")]
     source_errors = [
         error for error in payload.get("errors", [])
         if not error.startswith(("Removed ", "Could not independently verify "))
     ]
-    if not new_jobs and not source_errors:
+    if not new_jobs and not new_review and not source_errors:
         return None
-    lines = [f":briefcase: *Job search update*: {len(new_jobs)} new match(es)"]
-    for job in new_jobs[:5]:
+    lines = [
+        f":briefcase: *Job search update*: {len(new_jobs)} new verified strong match(es), "
+        f"{len(new_review)} new human-review role(s)"
+    ]
+    displayed = new_jobs[:5]
+    if not displayed:
+        displayed = new_review[:5]
+    for job in displayed:
         title = str(job.get("title") or "Untitled role").replace("<", "").replace(">", "")
         company = str(job.get("company") or "Unknown company").replace("<", "").replace(">", "")
         url = str(job.get("url") or "")
@@ -41,8 +52,9 @@ def build_slack_message(payload: dict) -> str | None:
         tier = str(job.get("location_tier") or "location unclassified")
         label = f"<{url}|{title}>" if url.startswith(("https://", "http://")) else title
         lines.append(f"• {label} — {company} ({tier}, screening {score}/100; {hiring_fit_text(job)})")
-    if len(new_jobs) > 5:
-        lines.append(f"• Plus {len(new_jobs) - 5} more in the GitHub report")
+    remaining = (len(new_jobs) if new_jobs else len(new_review)) - len(displayed)
+    if remaining > 0:
+        lines.append(f"• Plus {remaining} more in the GitHub report")
     if source_errors:
         lines.append(f":warning: {len(source_errors)} source warning(s); check the Actions summary.")
     return "\n".join(lines)
@@ -53,8 +65,15 @@ def main() -> int:
     if not webhook:
         print("SLACK_WEBHOOK_URL is not configured; skipping Slack notification.")
         return 0
-    payload = json.loads(REPORT.read_text(encoding="utf-8"))
-    message = build_slack_message(payload)
+    search_outcome = os.getenv("JOB_SEARCH_RUN_OUTCOME", "success").strip().lower()
+    publication_outcome = os.getenv("JOB_SEARCH_PUBLICATION_OUTCOME", "success").strip().lower()
+    failure_reason = ""
+    if search_outcome != "success":
+        failure_reason = "search execution failed"
+    elif publication_outcome != "success":
+        failure_reason = "generated reports exceeded publication safeguards"
+    payload = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {}
+    message = build_slack_message(payload, failure_reason)
     if not message:
         print("No new jobs or source warnings; skipping Slack notification.")
         return 0
