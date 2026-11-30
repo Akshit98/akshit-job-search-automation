@@ -85,3 +85,14 @@ class TrackingStore:
         temporary.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         temporary.replace(self.path)
         return record
+
+
+NON_ACTIONABLE_STATES = {"applied", "interview", "offer", "rejected", "closed", "not_pursuing"}
+
+
+def actionable_jobs(jobs, payload):
+    """Filter private views using explicit tracker identities, never notes."""
+    from .core import seen_identity_keys
+    excluded = {key for key, record in payload["jobs"].items()
+                if record.get("state") in NON_ACTIONABLE_STATES}
+    return [job for job in jobs if seen_identity_keys(job).isdisjoint(excluded)]
