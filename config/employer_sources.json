@@ -19,7 +19,7 @@
     },
     {
       "employer": "S&P Global",
-      "career_url": "https://careers.spglobal.com/jobs",
+      "career_url": "https://spgi.wd5.myworkdayjobs.com/SPGI_Careers",
       "platform": "Workday",
       "endpoint": "workday/spglobal",
       "status": "validated_configured",
@@ -120,6 +120,79 @@
       "endpoint": "workday/gartner",
       "status": "configured_pending_live_validation",
       "coverage": "India and global; official apply route maps to Workday; feed probe pending"
+    },
+    {
+      "employer": "Ryan",
+      "career_url": "https://ryan.wd1.myworkdayjobs.com/en-US/RyanCareers",
+      "platform": "Workday CXS",
+      "endpoint": "workday/ryan",
+      "status": "configured_pending_live_validation",
+      "coverage": "global; portal supplied by user"
+    },
+    {
+      "employer": "Salesforce",
+      "career_url": "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site?redirect=/en-US/External_Career_Site/jobTasks/completed/application?source=LinkedIn_Jobs",
+      "platform": "Workday CXS",
+      "endpoint": "workday/salesforce",
+      "status": "configured_pending_live_validation",
+      "coverage": "global; portal supplied by user"
+    },
+    {
+      "employer": "Cushman & Wakefield",
+      "career_url": "https://careers.cushmanwakefield.com/en/jobs/?orderby=0&pagesize=20&page=1&radius=100&country=India",
+      "platform": "Workday CXS",
+      "endpoint": "workday/cushmanwakefield",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "NTT DATA",
+      "career_url": "https://careers.nttdata.com/global/en/search-results?keywords=&p=ChIJkbeSa_BfYzARphNChaFPjNc&location=India",
+      "platform": "Phenom",
+      "endpoint": "phenom/nttdata",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Deloitte",
+      "career_url": "https://usijobs.deloitte.com/en_US/careersUSI/SearchJobs",
+      "listing_feed_url": "https://southasiacareers.deloitte.com/go/Deloitte-India/718244/",
+      "platform": "SuccessFactors HTML career pages",
+      "endpoint": "html_career/deloitte-usi",
+      "status": "configured_pending_live_validation",
+      "coverage": "Deloitte India / South Asia; feed route differs from supplied portal"
+    },
+    {
+      "employer": "American Express",
+      "career_url": "https://careers.americanexpress.com/en/sites/CX_1/jobs?selectedCategoriesFacet=300000573321731&selectedLocationsFacet=300000032710650&sortBy=POSTING_DATES_DESC",
+      "platform": "Oracle Candidate Experience",
+      "endpoint": "oracle/americanexpress",
+      "status": "configured_pending_live_validation",
+      "coverage": "India"
+    },
+    {
+      "employer": "Citi",
+      "career_url": "https://jobs.citi.com/search-jobs?k=&l=India&orgIds=287",
+      "platform": "Workday CXS",
+      "endpoint": "workday/citi",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Rolls-Royce",
+      "career_url": "https://rollsroyce.wd3.myworkdayjobs.com/en-US/Professional/details/SRM-Support-Analyst_JR6158896?Country=c4f78be1a8f14da0ab49ce1162348a5e",
+      "platform": "Workday CXS",
+      "endpoint": "workday/rollsroyce",
+      "status": "configured_pending_live_validation",
+      "coverage": "global"
+    },
+    {
+      "employer": "Siemens",
+      "career_url": "https://jobs.siemens.com/en_US/externaljobs/SearchJobs/?42386=%5B812053%5D&42386_format=17546&listFilterMode=1&folderRecordsPerPage=6",
+      "platform": "Siemens Careers HTML pages",
+      "endpoint": "html_career/siemens",
+      "status": "configured_pending_live_validation",
+      "coverage": "India"
     }
   ]
 }
