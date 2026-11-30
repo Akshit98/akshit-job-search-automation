@@ -46,6 +46,7 @@ class Job:
     compensation_source: str = "employer_posted"
     published_at: str = ""
     location_tier: str = ""
+    international_eligibility: str = "not_assessed"
     screening_score: int = 0
     screening_reasons: list[str] | None = None
     ats_similarity: int | None = None
@@ -321,7 +322,7 @@ def screening_score(job: Job, profile: dict[str, Any]) -> tuple[int, list[str]]:
             score += 6
         else:
             job.compensation_assessment = "below_target"
-            score -= 8
+            score -= 8 if not profile.get("broad_discovery") else 0
 
     score -= min(16, len(gap_hits) * 4)
     reasons = []
@@ -484,7 +485,9 @@ def assign_screening_queue(job: Job, profile: dict[str, Any] | None = None) -> s
     review_threshold = int(thresholds.get("review_queue", 30))
     broad = (profile or {}).get("broad_discovery", False)
     relevant = bool(job.title_relevance or len(job.skill_overlap or []) >= 2 or any(reason.startswith("description relevance:") for reason in (job.screening_reasons or [])))
-    if broad and relevant and (job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown" or job.screening_score < review_threshold):
+    if broad and job.international_eligibility == "sponsorship_unavailable":
+        job.screening_queue = "suppressed"
+    elif broad and relevant and (job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown" or job.international_eligibility == "eligibility_requires_verification" or job.screening_score < review_threshold):
         job.screening_queue = "review_queue"
     elif job.hard_excluded or job.exclusion_signals or job.location_tier == "international_or_eligibility_unknown":
         job.screening_queue = "suppressed"
@@ -656,6 +659,24 @@ def canonicalize_jobs(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]
     return representatives, duplicates
 
 
+def international_eligibility(job: Job) -> str:
+    """Conservative eligibility signals; never infer foreign work authorization."""
+    text = clean_text(f"{job.location} {job.workplace} {job.description}").lower()
+    if re.search(r"\b(?:no visa sponsorship|visa sponsorship (?:is )?not (?:available|provided|offered)|unable to sponsor|cannot sponsor|without sponsorship)\b", text):
+        no_sponsorship = True
+    else:
+        no_sponsorship = False
+    if job.location_tier in {"remote_india", "hyderabad", "bengaluru", "other_india"}:
+        return "india_location"
+    if re.search(r"\b(?:remote|work from anywhere|work from home)\b", text) and re.search(r"\b(?:worldwide|anywhere in the world|globally remote|remote from india|india-based candidates)\b", text) and not re.search(r"\b(?:only|must reside|must be based|restricted to)\b.{0,50}\b(?:usa|united states|uk|europe|canada|emea|latam)\b", text):
+        return "remote_india_possible"
+    if no_sponsorship:
+        return "sponsorship_unavailable"
+    if re.search(r"\b(?:visa sponsorship (?:is )?(?:available|provided|offered)|we (?:will|can) sponsor|sponsorship provided)\b", text):
+        return "sponsorship_advertised"
+    return "eligibility_requires_verification"
+
+
 def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
     job.location_tier = location_tier(job) or ""
     broad = profile.get("broad_discovery", False)
@@ -663,6 +684,8 @@ def evaluate(job: Job, profile: dict[str, Any]) -> Job | None:
         if not broad:
             return None
         job.location_tier = "international_or_eligibility_unknown"
+    if broad:
+        job.international_eligibility = international_eligibility(job)
     internship = is_internship(job)
     title = job.title.lower()
     full_text = f"{job.title} {job.description}"
