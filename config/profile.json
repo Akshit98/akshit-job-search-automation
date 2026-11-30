@@ -13,7 +13,7 @@
   "require_verified_active": false,
   "internship_min_monthly_inr_remote": 40000,
   "internship_min_monthly_inr_onsite": 40000,
-  "full_time_salary_target_lpa": 10.0,
+  "full_time_salary_target_lpa": 10,
   "preferred_required_experience_years": 4,
   "maximum_required_experience_years": 5,
   "primary_role_terms": [
@@ -91,7 +91,45 @@
     "operations coordinator",
     "operations specialist",
     "project coordinator",
-    "research coordinator"
+    "research coordinator",
+    "contracts and pricing",
+    "contract administration",
+    "membership operations",
+    "procurement analyst",
+    "procurement research",
+    "market data operations",
+    "corporate actions",
+    "financial data",
+    "business execution",
+    "business analyst",
+    "compliance operations",
+    "risk operations",
+    "trust and safety",
+    "people operations",
+    "hr operations",
+    "talent intelligence",
+    "marketing operations",
+    "implementation analyst",
+    "product analyst",
+    "product manager",
+    "graduate trainee",
+    "graduate engineer trainee",
+    "management trainee",
+    "apprentice",
+    "ai evaluation",
+    "ai quality assurance",
+    "workflow analyst",
+    "process transformation",
+    "supply chain analyst",
+    "engineering operations",
+    "project management office",
+    "customer success",
+    "commercial insights",
+    "client insights",
+    "order processing",
+    "data analyst",
+    "business intelligence",
+    "strategy and operations"
   ],
   "strong_skills": [
     "salesforce",
@@ -183,7 +221,8 @@
     "global_work_from_anywhere",
     "hyderabad",
     "bengaluru",
-    "other_india"
+    "other_india",
+    "international_or_eligibility_unknown"
   ],
   "excluded_titles": [
     "principal",
@@ -240,5 +279,6 @@
     "fixed term",
     "commission-only",
     "commission only"
-  ]
+  ],
+  "broad_discovery": true
 }
