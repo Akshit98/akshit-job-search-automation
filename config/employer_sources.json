@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {"employer": "Amgen", "career_url": "https://careers.amgen.com/en/search-jobs/india/87/1/1", "platform": "Workday", "endpoint": "workday/amgen", "status": "validated_configured", "coverage": "India and global"},
+    {"employer": "Bayer", "career_url": "https://jobs.bayer.com/", "platform": "Workday", "endpoint": "workday/bayer", "status": "validated_configured", "coverage": "India and global"},
+    {"employer": "S&P Global", "career_url": "https://careers.spglobal.com/jobs", "platform": "Workday", "endpoint": "workday/spglobal", "status": "validated_configured", "coverage": "India and global"},
+    {"employer": "Cisco", "career_url": "https://careers.cisco.com/global/en/india", "platform": "Workday", "endpoint": "workday/cisco", "status": "validated_configured", "coverage": "India and global"},
+    {"employer": "Adobe", "career_url": "https://careers.adobe.com/us/en/search-results/?qcountry=India", "platform": "Workday", "endpoint": "workday/adobe", "status": "validated_configured", "coverage": "India and global"},
+    {"employer": "The Cigna Group", "career_url": "https://jobs.thecignagroup.com/us/en/india", "platform": "Workday", "endpoint": "workday/cigna", "status": "validated_configured", "coverage": "India and global"},
+    {"employer": "Dun & Bradstreet", "career_url": "https://jobs.lever.co/dnb", "platform": "Lever", "endpoint": "lever/dnb", "status": "validated_pending_source", "coverage": "global"},
+    {"employer": "Wells Fargo", "career_url": "https://www.wellsfargojobs.com/jobs", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"},
+    {"employer": "ServiceNow", "career_url": "https://careers.servicenow.com/jobs/?country=India", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"},
+    {"employer": "Gartner", "career_url": "https://jobs.gartner.com/jobs", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"}
+  ]
+}

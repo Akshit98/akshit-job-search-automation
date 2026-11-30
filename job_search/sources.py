@@ -244,6 +244,52 @@ def ashby(board: str | dict[str, Any]) -> list[Job]:
     return _apply_metadata(jobs, board, "ashby")
 
 
+def workday(site: str | dict[str, Any]) -> list[Job]:
+    """Collect bounded public postings from a Workday CXS job board."""
+    meta = site if isinstance(site, dict) else {"board_id": str(site)}
+    tenant = clean_text(meta.get("tenant"))
+    board_id = clean_text(meta.get("board_id"))
+    site_id = clean_text(meta.get("site_id") or board_id)
+    if not tenant or not site_id:
+        raise ValueError("Workday source requires tenant and site_id")
+    host = clean_text(meta.get("workday_host") or "wd5")
+    endpoint = f"https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site_id}/jobs"
+    jobs: list[Job] = []
+    limit = min(max(int(meta.get("page_size", 20)), 1), 100)
+    max_pages = min(max(int(meta.get("max_pages", 5)), 1), 10)
+    for page in range(max_pages):
+        request = Request(
+            endpoint,
+            data=json.dumps({"appliedFacets": {}, "limit": limit, "offset": page * limit, "searchText": ""}).encode("utf-8"),
+            headers={
+                "User-Agent": "Mozilla/5.0 (compatible; AkshitJobSearch/2.0)",
+                "Accept": "application/json",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urlopen(request, timeout=30) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        payload = _expect_dict(data, "Workday")
+        items = _expect_items(payload.get("jobPostings") or [], "Workday job postings")
+        if not items:
+            break
+        for item in items:
+            path = clean_text(item.get("externalPath"))
+            url = path if path.startswith("http") else f"https://{tenant}.{host}.myworkdayjobs.com{path}"
+            jobs.append(Job(
+                id=f"workday:{tenant}:{clean_text(item.get('bulletFields', [''])[0] if item.get('bulletFields') else item.get('jobPostingId') or path)}",
+                source="workday", company=clean_text(meta.get("employer_name") or tenant),
+                title=clean_text(item.get("title")), location=clean_text(item.get("locationsText") or item.get("location")),
+                workplace="", description=clean_text(item.get("jobDescription") or item.get("description")),
+                url=url, published_at=clean_text(item.get("postedOn") or item.get("startDate")),
+            ))
+        if len(items) < limit:
+            break
+    return _apply_metadata(jobs, site, "workday")
+
+
 def remoteok(_: str) -> list[Job]:
     data = get_json("https://remoteok.com/api")
     jobs = []
@@ -420,7 +466,7 @@ def validate_source_config(config: dict[str, Any]) -> None:
     if config.get("schema_version") != 2 or not isinstance(config.get("sources"), list):
         raise ValueError("sources.json must use structured schema_version 2")
     required = {"id", "type", "enabled", "source_type"}
-    known = {"greenhouse", "lever", "ashby", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
+    known = {"greenhouse", "lever", "ashby", "workday", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
     ids: set[str] = set()
     for source in config["sources"]:
         missing = required.difference(source)
@@ -467,7 +513,7 @@ def collect(config: dict[str, Any], include_diagnostics: bool = False):
     errors: list[str] = []
     diagnostics: list[SourceDiagnostic] = []
     handlers = {
-        "greenhouse": greenhouse, "lever": lever, "ashby": ashby,
+        "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workday": workday,
         "remoteok": remoteok, "remotive": remotive, "arbeitnow": arbeitnow,
         "himalayas": himalayas, "themuse": themuse, "adzuna": adzuna, "jooble": jooble,
     }
