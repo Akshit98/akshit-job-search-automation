@@ -556,6 +556,8 @@ class BroadDiscoveryRegressionTests(unittest.TestCase):
                 result = evaluate(candidate, profile)
                 self.assertEqual(result.international_eligibility, eligibility)
                 self.assertEqual(result.screening_queue, queue)
+                self.assertIn(result.eligibility_category, {"F", "G", "H"})
+                self.assertEqual(result.opportunity_tier, 6)
 
 
 if __name__ == "__main__":
