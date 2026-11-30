@@ -7,12 +7,30 @@ from urllib.error import URLError
 from unittest.mock import patch
 
 from job_search.core import job_fingerprint
-from job_search.sources import adzuna, arbeitnow, ashby, collect, fallback_source_config, greenhouse, himalayas, jooble, lever, prefer_source_job, remotive, remoteok, themuse, validate_source_config
+from job_search.sources import adzuna, arbeitnow, ashby, collect, fallback_source_config, greenhouse, himalayas, jooble, lever, prefer_source_job, remotive, remoteok, themuse, validate_source_config, workday
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "sources.json").read_text(encoding="utf-8"))
 
 
 class SourceParserTests(unittest.TestCase):
+    def test_workday_parses_bounded_public_postings(self):
+        payloads = [
+            {"jobPostings": [{"title": "Business Operations Analyst", "locationsText": "Hyderabad, India", "externalPath": "/job/Hyderabad/Business-Operations-Analyst_JR123", "bulletFields": ["JR123"], "postedOn": "Posted 2 days ago", "jobDescription": "Maintain operational reporting."}]},
+            {"jobPostings": []},
+        ]
+        with patch("job_search.sources.urlopen") as urlopen:
+            class Response:
+                def __init__(self, payload): self.payload = payload
+                def __enter__(self): return self
+                def __exit__(self, *args): return None
+                def read(self): return json.dumps(self.payload).encode("utf-8")
+            responses = [Response(payload) for payload in payloads]
+            urlopen.side_effect = responses
+            jobs = workday({"id": "workday/example", "tenant": "example", "board_id": "example", "site_id": "Example_Careers", "employer_name": "Example", "source_type": "direct_employer", "source_priority": 100, "max_pages": 2})
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].id, "workday:example:JR123")
+        self.assertEqual(jobs[0].url, "https://example.wd5.myworkdayjobs.com/job/Hyderabad/Business-Operations-Analyst_JR123")
+        self.assertEqual(urlopen.call_count, 1)
     def test_all_supported_source_fixtures_parse(self):
         cases = [(greenhouse,"board","greenhouse"),(lever,"board","lever"),(ashby,"board","ashby"),(remoteok,"public","remoteok"),(remotive,"public","remotive"),(arbeitnow,"public","arbeitnow"),(himalayas,"public","himalayas"),(themuse,"public","themuse")]
         for handler, identifier, fixture in cases:
