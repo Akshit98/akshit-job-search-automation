@@ -73,6 +73,29 @@ class TrackingTests(unittest.TestCase):
         self.assertNotIn(secret, public_text)
         self.assertNotIn(secret, message)
 
+    def test_actionable_filter_excludes_applied_and_preserves_saved(self):
+        from job_search.tracking import actionable_jobs
+        jobs = [Job(key, "test", "Example", "Operations Analyst", "India", "", "Role", f"https://example.test/{key}") for key in ("applied", "saved", "unknown")]
+        payload = {"jobs": {"applied": {"state": "applied", "note": "private"}, "saved": {"state": "saved"}}}
+        self.assertEqual([j.id for j in actionable_jobs(jobs, payload)], ["saved", "unknown"])
+
+    def test_actionable_command_includes_human_review(self):
+        from job_search.cli import main
+        from contextlib import redirect_stdout
+        from io import StringIO
+        strong = Job("strong", "test", "Example", "Strong role", "India", "", "Role", "https://example.test/strong", screening_queue="strong_shortlist")
+        review = Job("review", "test", "Example", "Review role", "India", "", "Role", "https://example.test/review", screening_queue="review_queue", review_disposition="human_review")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_reports([strong], [review], [], root / "output", human_review=[review])
+            store = TrackingStore(root / "private" / "application_state.json", root)
+            store.set_status("strong", "applied")
+            output = StringIO()
+            with patch("job_search.cli.ROOT", root), patch.dict(os.environ, {"JOB_SEARCH_PRIVATE_STATE": str(store.path)}), redirect_stdout(output):
+                self.assertEqual(main(["actionable"]), 0)
+            self.assertIn("Review role", output.getvalue())
+            self.assertNotIn("Strong role", output.getvalue())
+
     def test_loading_missing_private_state_is_non_mutating(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "private" / "state.json"

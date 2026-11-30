@@ -15,7 +15,7 @@ from .fit import assess_job_fit
 from .report import write_reports
 from .sources import collect, prefer_source_job
 from .http_safe import MAX_VERIFICATION_JOBS, MAX_HTTP_REQUESTS
-from .tracking import ALLOWED_STATES, TrackingStore, resolve_private_state_path
+from .tracking import ALLOWED_STATES, TrackingStore, actionable_jobs, resolve_private_state_path
 from .verification_state import (
     VerificationStateError, assign_review_dispositions, atomic_write_json,
     load_verification_state, plan_verification, register_duplicate_aliases,
@@ -400,11 +400,21 @@ def main(argv: list[str] | None = None) -> int:
     run_parser = sub.add_parser("run", help="collect, filter, score, and report jobs")
     run_parser.add_argument("--new-only", action="store_true", help="report only jobs not seen in an earlier run")
     run_parser.add_argument("--dry-run", action="store_true", help="collect and print a diagnostic without changing reports or seen state")
+    sub.add_parser("actionable", help="privately filter the existing report against application status")
     status_parser = sub.add_parser("status", help="update private local application state")
     status_parser.add_argument("job_id", help="stable job ID or fingerprint")
     status_parser.add_argument("state", choices=sorted(ALLOWED_STATES))
     status_parser.add_argument("--note", help="private note stored only in the local tracking file")
     args = parser.parse_args(argv)
+    if args.command == "actionable":
+        from .core import Job
+        store = TrackingStore(resolve_private_state_path(ROOT), ROOT)
+        payload = load_json(ROOT / "output" / "jobs.json")
+        jobs = [Job(**row) for row in payload["jobs"] + payload.get("human_review", [])]
+        for job in actionable_jobs(jobs, store.load()):
+            if job.screening_queue == "strong_shortlist" or job.review_disposition == "human_review":
+                print(f"{job.id} | {job.company} | {job.title} | {job.url}")
+        return 0
     if args.command == "status":
         store = TrackingStore(resolve_private_state_path(ROOT), ROOT)
         record = store.set_status(args.job_id, args.state, args.note)
