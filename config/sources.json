@@ -35,7 +35,10 @@
     "passes": [
       {
         "name": "adjacent_and_early_career",
-        "source_ids": ["himalayas/public", "adzuna/india"],
+        "source_ids": [
+          "himalayas/public",
+          "adzuna/india"
+        ],
         "queries": [
           "crm data specialist",
           "master data associate",
@@ -334,6 +337,55 @@
       ],
       "expected_location_coverage": "India",
       "compensation_provenance": "aggregator_estimate"
+    },
+    {
+      "id": "workday/wellsfargo",
+      "type": "workday",
+      "enabled": true,
+      "employer_name": "Wells Fargo",
+      "tenant": "wf",
+      "workday_host": "wd1",
+      "workday_base_url": "https://wd1.myworkdaysite.com",
+      "site_id": "WellsFargoJobs",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "India and global",
+      "compensation_provenance": "employer_posted"
+    },
+    {
+      "id": "workday/gartner",
+      "type": "workday",
+      "enabled": true,
+      "employer_name": "Gartner",
+      "tenant": "gartner",
+      "workday_host": "wd5",
+      "site_id": "EXT",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "India and global",
+      "compensation_provenance": "employer_posted"
+    },
+    {
+      "id": "smartrecruiters/servicenow",
+      "type": "smartrecruiters",
+      "enabled": true,
+      "employer_name": "ServiceNow",
+      "board_id": "ServiceNow",
+      "queries": [
+        "operations analyst",
+        "data quality",
+        "market research",
+        "sales operations",
+        "gtm operations"
+      ],
+      "page_size": 10,
+      "max_pages": 1,
+      "max_queries": 5,
+      "max_detail_requests": 50,
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "India and global",
+      "compensation_provenance": "employer_posted"
     }
   ]
 }
