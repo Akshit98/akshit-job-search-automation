@@ -1,17 +1,101 @@
 {
   "schema_version": 1,
   "sources": [
-    {"employer": "Amgen", "career_url": "https://careers.amgen.com/en/search-jobs/india/87/1/1", "platform": "Workday", "endpoint": "workday/amgen", "status": "validated_configured", "coverage": "India and global"},
-    {"employer": "Bayer", "career_url": "https://jobs.bayer.com/", "platform": "Workday", "endpoint": "workday/bayer", "status": "validated_configured", "coverage": "India and global"},
-    {"employer": "S&P Global", "career_url": "https://careers.spglobal.com/jobs", "platform": "Workday", "endpoint": "workday/spglobal", "status": "validated_configured", "coverage": "India and global"},
-    {"employer": "Cisco", "career_url": "https://careers.cisco.com/global/en/india", "platform": "Workday", "endpoint": "workday/cisco", "status": "validated_configured", "coverage": "India and global"},
-    {"employer": "Adobe", "career_url": "https://careers.adobe.com/us/en/search-results/?qcountry=India", "platform": "Workday", "endpoint": "workday/adobe", "status": "validated_configured", "coverage": "India and global"},
-    {"employer": "The Cigna Group", "career_url": "https://jobs.thecignagroup.com/us/en/india", "platform": "Workday", "endpoint": "workday/cigna", "status": "validated_configured", "coverage": "India and global"},
-    {"employer": "Dun & Bradstreet", "career_url": "https://jobs.lever.co/dnb", "platform": "Lever", "endpoint": "lever/dnb", "status": "validated_configured", "coverage": "global"},
-    {"employer": "ZoomInfo", "career_url": "https://boards.greenhouse.io/zoominfo", "platform": "Greenhouse", "endpoint": "greenhouse/zoominfo", "status": "validated_configured", "coverage": "global"},
-    {"employer": "GHX", "career_url": "https://boards.greenhouse.io/globalhealthcareexchangeinc", "platform": "Greenhouse", "endpoint": "greenhouse/ghx", "status": "validated_configured", "coverage": "global"},
-    {"employer": "Wells Fargo", "career_url": "https://www.wellsfargojobs.com/jobs", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"},
-    {"employer": "ServiceNow", "career_url": "https://careers.servicenow.com/jobs/?country=India", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"},
-    {"employer": "Gartner", "career_url": "https://jobs.gartner.com/jobs", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"}
+    {
+      "employer": "Amgen",
+      "career_url": "https://careers.amgen.com/en/search-jobs/india/87/1/1",
+      "platform": "Workday",
+      "endpoint": "workday/amgen",
+      "status": "validated_configured",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Bayer",
+      "career_url": "https://jobs.bayer.com/",
+      "platform": "Workday",
+      "endpoint": "workday/bayer",
+      "status": "validated_configured",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "S&P Global",
+      "career_url": "https://careers.spglobal.com/jobs",
+      "platform": "Workday",
+      "endpoint": "workday/spglobal",
+      "status": "validated_configured",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Cisco",
+      "career_url": "https://careers.cisco.com/global/en/india",
+      "platform": "Workday",
+      "endpoint": "workday/cisco",
+      "status": "validated_configured",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Adobe",
+      "career_url": "https://careers.adobe.com/us/en/search-results/?qcountry=India",
+      "platform": "Workday",
+      "endpoint": "workday/adobe",
+      "status": "validated_configured",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "The Cigna Group",
+      "career_url": "https://jobs.thecignagroup.com/us/en/india",
+      "platform": "Workday",
+      "endpoint": "workday/cigna",
+      "status": "validated_configured",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Dun & Bradstreet",
+      "career_url": "https://jobs.lever.co/dnb",
+      "platform": "Lever",
+      "endpoint": "lever/dnb",
+      "status": "validated_configured",
+      "coverage": "global"
+    },
+    {
+      "employer": "ZoomInfo",
+      "career_url": "https://boards.greenhouse.io/zoominfo",
+      "platform": "Greenhouse",
+      "endpoint": "greenhouse/zoominfo",
+      "status": "validated_configured",
+      "coverage": "global"
+    },
+    {
+      "employer": "GHX",
+      "career_url": "https://boards.greenhouse.io/globalhealthcareexchangeinc",
+      "platform": "Greenhouse",
+      "endpoint": "greenhouse/ghx",
+      "status": "validated_configured",
+      "coverage": "global"
+    },
+    {
+      "employer": "Wells Fargo",
+      "career_url": "https://www.wellsfargojobs.com/jobs",
+      "platform": "Workday CXS",
+      "endpoint": "workday/wellsfargo",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global; official apply route maps to Workday; feed probe pending"
+    },
+    {
+      "employer": "ServiceNow",
+      "career_url": "https://careers.servicenow.com/jobs/?country=India",
+      "platform": "SmartRecruiters Posting API",
+      "endpoint": "smartrecruiters/servicenow",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global; official job pages route to SmartRecruiters; feed probe pending"
+    },
+    {
+      "employer": "Gartner",
+      "career_url": "https://jobs.gartner.com/jobs",
+      "platform": "Workday CXS",
+      "endpoint": "workday/gartner",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global; official apply route maps to Workday; feed probe pending"
+    }
   ]
 }
