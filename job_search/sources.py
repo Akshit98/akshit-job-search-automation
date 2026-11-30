@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
@@ -63,7 +63,7 @@ def _apply_metadata(jobs: list[Job], metadata: str | dict[str, Any], source_name
     board_id = _identifier(metadata)
     source_id = str(meta.get("id") or f"{source_name}/{board_id or 'public'}")
     for job in jobs:
-        default_type = "direct_employer" if source_name in ("greenhouse", "lever", "ashby") else "aggregator" if source_name in ("adzuna", "jooble") else "job_board"
+        default_type = "direct_employer" if source_name in ("greenhouse", "lever", "ashby", "workday", "smartrecruiters") else "aggregator" if source_name in ("adzuna", "jooble") else "job_board"
         job.source_type = str(meta.get("source_type") or default_type)
         employer = clean_text(meta.get("employer_name"))
         if employer and job.source_type != "aggregator":
@@ -73,7 +73,7 @@ def _apply_metadata(jobs: list[Job], metadata: str | dict[str, Any], source_name
             job.source = provider
         job.canonical_employer = job.company
         job.source_id = source_id
-        job.ats_board_id = board_id if source_name in ("greenhouse", "lever", "ashby") else ""
+        job.ats_board_id = board_id if source_name in ("greenhouse", "lever", "ashby", "smartrecruiters") else ""
         job.source_priority = int(meta.get("source_priority", 100 if job.source_type == "direct_employer" else 50 if job.source_type == "job_board" else 20))
         if meta.get("compensation_provenance"):
             job.compensation_source = str(meta["compensation_provenance"])
@@ -253,7 +253,12 @@ def workday(site: str | dict[str, Any]) -> list[Job]:
     if not tenant or not site_id:
         raise ValueError("Workday source requires tenant and site_id")
     host = clean_text(meta.get("workday_host") or "wd5")
-    endpoint = f"https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site_id}/jobs"
+    base_url = clean_text(meta.get("workday_base_url")).rstrip("/")
+    if not base_url:
+        base_url = f"https://{tenant}.{host}.myworkdayjobs.com"
+    if not base_url.startswith("https://"):
+        raise ValueError("Workday source requires an HTTPS base URL")
+    endpoint = f"{base_url}/wday/cxs/{tenant}/{site_id}/jobs"
     jobs: list[Job] = []
     limit = min(max(int(meta.get("page_size", 20)), 1), 100)
     max_pages = min(max(int(meta.get("max_pages", 5)), 1), 10)
@@ -277,7 +282,7 @@ def workday(site: str | dict[str, Any]) -> list[Job]:
             break
         for item in items:
             path = clean_text(item.get("externalPath"))
-            url = path if path.startswith("http") else f"https://{tenant}.{host}.myworkdayjobs.com{path}"
+            url = path if path.startswith("http") else f"{base_url}{path}"
             jobs.append(Job(
                 id=f"workday:{tenant}:{clean_text(item.get('bulletFields', [''])[0] if item.get('bulletFields') else item.get('jobPostingId') or path)}",
                 source="workday", company=clean_text(meta.get("employer_name") or tenant),
@@ -289,6 +294,89 @@ def workday(site: str | dict[str, Any]) -> list[Job]:
             break
     return _apply_metadata(jobs, site, "workday")
 
+
+
+def smartrecruiters(site: str | dict[str, Any]) -> list[Job]:
+    """Collect bounded public postings from a SmartRecruiters career board."""
+    meta = site if isinstance(site, dict) else {"board_id": str(site)}
+    company_id = _identifier(site)
+    if not company_id:
+        raise ValueError("SmartRecruiters source requires a company board_id")
+    limit = min(max(int(meta.get("page_size", 10)), 1), 100)
+    max_pages = min(max(int(meta.get("max_pages", 1)), 1), 10)
+    max_queries = min(max(int(meta.get("max_queries", 5)), 1), 10)
+    max_details = min(max(int(meta.get("max_detail_requests", 50)), 0), 100)
+    queries = _queries(site)[:max_queries]
+    endpoint = f"https://api.smartrecruiters.com/v1/companies/{quote(company_id, safe='')}/postings"
+    jobs: list[Job] = []
+    seen: set[str] = set()
+    details_requested = 0
+    for query in queries:
+        for page in range(max_pages):
+            params = {"destination": "PUBLIC", "limit": limit, "offset": page * limit}
+            if query:
+                params["q"] = query
+            payload = _expect_dict(get_json(endpoint + "?" + urlencode(params)), "SmartRecruiters")
+            items = _expect_items(payload.get("content") or [], "SmartRecruiters postings")
+            if not items:
+                break
+            for item in items:
+                posting_id = clean_text(item.get("id") or item.get("uuid"))
+                if not posting_id or posting_id in seen:
+                    continue
+                seen.add(posting_id)
+                details = item
+                if details_requested < max_details:
+                    details_requested += 1
+                    details_url = (
+                        f"https://api.smartrecruiters.com/v1/companies/"
+                        f"{quote(company_id, safe='')}/postings/{quote(posting_id, safe='')}"
+                    )
+                    try:
+                        details = _expect_dict(get_json(details_url), "SmartRecruiters posting details")
+                    except (HTTPError, URLError, TimeoutError, socket.timeout, json.JSONDecodeError, TypeError):
+                        details = item
+                location_data = details.get("location") or item.get("location") or {}
+                location_data = _expect_dict(location_data, "SmartRecruiters location")
+                location = ", ".join(
+                    part for part in (
+                        clean_text(location_data.get("city")),
+                        clean_text(location_data.get("region")),
+                        clean_text(location_data.get("country")),
+                    ) if part
+                )
+                job_ad = details.get("jobAd") or {}
+                job_ad = _expect_dict(job_ad, "SmartRecruiters job ad")
+                sections = job_ad.get("sections") or {}
+                sections = _expect_dict(sections, "SmartRecruiters job ad sections")
+                description_parts = []
+                for section in sections.values():
+                    if not isinstance(section, dict):
+                        continue
+                    title = clean_text(section.get("title"))
+                    text = clean_text(section.get("text"))
+                    if title and text:
+                        description_parts.append(f"{title}: {text}")
+                    elif text:
+                        description_parts.append(text)
+                employment = details.get("typeOfEmployment") or item.get("typeOfEmployment") or {}
+                if isinstance(employment, dict):
+                    employment = employment.get("label", "")
+                remote = bool(location_data.get("remote"))
+                jobs.append(Job(
+                    id=f"smartrecruiters:{company_id}:{posting_id}", source="smartrecruiters",
+                    company=clean_text(meta.get("employer_name") or company_id),
+                    title=clean_text(details.get("name") or item.get("name")),
+                    location=location, workplace="Remote" if remote else "",
+                    description=clean_text(" ".join(description_parts)),
+                    url=clean_text(details.get("postingUrl") or item.get("postingUrl") or details.get("applyUrl") or item.get("applyUrl")),
+                    employment_type=clean_text(employment),
+                    compensation=clean_text(details.get("compensation") or item.get("compensation")),
+                    published_at=clean_text(details.get("releasedDate") or item.get("releasedDate")),
+                ))
+            if len(items) < limit:
+                break
+    return _apply_metadata(jobs, site, "smartrecruiters")
 
 def remoteok(_: str) -> list[Job]:
     data = get_json("https://remoteok.com/api")
@@ -466,7 +554,7 @@ def validate_source_config(config: dict[str, Any]) -> None:
     if config.get("schema_version") != 2 or not isinstance(config.get("sources"), list):
         raise ValueError("sources.json must use structured schema_version 2")
     required = {"id", "type", "enabled", "source_type"}
-    known = {"greenhouse", "lever", "ashby", "workday", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
+    known = {"greenhouse", "lever", "ashby", "workday", "smartrecruiters", "remoteok", "remotive", "arbeitnow", "himalayas", "themuse", "adzuna", "jooble"}
     ids: set[str] = set()
     for source in config["sources"]:
         missing = required.difference(source)
@@ -513,7 +601,7 @@ def collect(config: dict[str, Any], include_diagnostics: bool = False):
     errors: list[str] = []
     diagnostics: list[SourceDiagnostic] = []
     handlers = {
-        "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workday": workday,
+        "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workday": workday, "smartrecruiters": smartrecruiters,
         "remoteok": remoteok, "remotive": remotive, "arbeitnow": arbeitnow,
         "himalayas": himalayas, "themuse": themuse, "adzuna": adzuna, "jooble": jooble,
     }
