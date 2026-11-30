@@ -7,7 +7,9 @@
     {"employer": "Cisco", "career_url": "https://careers.cisco.com/global/en/india", "platform": "Workday", "endpoint": "workday/cisco", "status": "validated_configured", "coverage": "India and global"},
     {"employer": "Adobe", "career_url": "https://careers.adobe.com/us/en/search-results/?qcountry=India", "platform": "Workday", "endpoint": "workday/adobe", "status": "validated_configured", "coverage": "India and global"},
     {"employer": "The Cigna Group", "career_url": "https://jobs.thecignagroup.com/us/en/india", "platform": "Workday", "endpoint": "workday/cigna", "status": "validated_configured", "coverage": "India and global"},
-    {"employer": "Dun & Bradstreet", "career_url": "https://jobs.lever.co/dnb", "platform": "Lever", "endpoint": "lever/dnb", "status": "validated_pending_source", "coverage": "global"},
+    {"employer": "Dun & Bradstreet", "career_url": "https://jobs.lever.co/dnb", "platform": "Lever", "endpoint": "lever/dnb", "status": "validated_configured", "coverage": "global"},
+    {"employer": "ZoomInfo", "career_url": "https://boards.greenhouse.io/zoominfo", "platform": "Greenhouse", "endpoint": "greenhouse/zoominfo", "status": "validated_configured", "coverage": "global"},
+    {"employer": "GHX", "career_url": "https://boards.greenhouse.io/globalhealthcareexchangeinc", "platform": "Greenhouse", "endpoint": "greenhouse/ghx", "status": "validated_configured", "coverage": "global"},
     {"employer": "Wells Fargo", "career_url": "https://www.wellsfargojobs.com/jobs", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"},
     {"employer": "ServiceNow", "career_url": "https://careers.servicenow.com/jobs/?country=India", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"},
     {"employer": "Gartner", "career_url": "https://jobs.gartner.com/jobs", "platform": "unknown/blocked", "endpoint": "", "status": "not_configured", "coverage": "not validated (HTTP 403)"}

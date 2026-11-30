@@ -130,6 +130,39 @@
       "compensation_provenance": "employer_posted"
     },
     {
+      "id": "greenhouse/zoominfo",
+      "type": "greenhouse",
+      "enabled": true,
+      "employer_name": "ZoomInfo",
+      "board_id": "zoominfo",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "global",
+      "compensation_provenance": "employer_posted"
+    },
+    {
+      "id": "greenhouse/ghx",
+      "type": "greenhouse",
+      "enabled": true,
+      "employer_name": "GHX",
+      "board_id": "globalhealthcareexchangeinc",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "global",
+      "compensation_provenance": "employer_posted"
+    },
+    {
+      "id": "lever/dnb",
+      "type": "lever",
+      "enabled": true,
+      "employer_name": "Dun & Bradstreet",
+      "board_id": "dnb",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "global",
+      "compensation_provenance": "employer_posted"
+    },
+    {
       "id": "workday/amgen",
       "type": "workday",
       "enabled": true,
