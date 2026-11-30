@@ -531,3 +531,15 @@ class FitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BroadDiscoveryRegressionTests(unittest.TestCase):
+    def test_global_contract_and_unknown_pay_internship_survive_discovery(self):
+        from job_search.core import Job, evaluate
+        profile = {"broad_discovery": True, "primary_role_terms": ["operations analyst"], "strong_skills": ["data quality", "reporting"]}
+        for title, employment in (("Operations Analyst", "contract"), ("Operations Analyst Intern", "internship")):
+            job = Job(title, "test", "Example", title, "London, UK", "", "Data quality and reporting. Minimum 6 years experience.", "https://example.test/job", employment_type=employment)
+            result = evaluate(job, profile)
+            self.assertIsNotNone(result)
+            self.assertEqual(result.location_tier, "international_or_eligibility_unknown")
+            self.assertEqual(result.screening_queue, "review_queue")
