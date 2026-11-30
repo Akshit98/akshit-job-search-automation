@@ -163,6 +163,19 @@
       "compensation_provenance": "employer_posted"
     },
     {
+      "id": "yello/ey-early-career",
+      "type": "yello",
+      "enabled": true,
+      "employer_name": "EY",
+      "host": "https://eyglobal.yello.co",
+      "board_id": "c1riT--B2O-KySgYWsZO1Q",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "max_pages": 3,
+      "expected_location_coverage": "global early career",
+      "compensation_provenance": "employer_posted"
+    },
+    {
       "id": "workday/amgen",
       "type": "workday",
       "enabled": true,

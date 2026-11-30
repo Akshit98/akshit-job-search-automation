@@ -7,12 +7,21 @@ from urllib.error import URLError
 from unittest.mock import patch
 
 from job_search.core import job_fingerprint
-from job_search.sources import adzuna, arbeitnow, ashby, collect, fallback_source_config, greenhouse, himalayas, jooble, lever, prefer_source_job, remotive, remoteok, themuse, validate_source_config, workday
+from job_search.sources import adzuna, arbeitnow, ashby, collect, fallback_source_config, greenhouse, himalayas, jooble, lever, prefer_source_job, remotive, remoteok, themuse, validate_source_config, workday, yello
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "sources.json").read_text(encoding="utf-8"))
 
 
 class SourceParserTests(unittest.TestCase):
+    def test_yello_parses_search_results_and_detail(self):
+        payload = {"html": '<a href="/jobs/token?job_board_id=board">Operations Analyst</a><span>REQ-1</span>', "count_on_page": 1}
+        with patch("job_search.sources.get_json", return_value=payload), patch("job_search.sources.urlopen") as urlopen:
+            response = type("Response", (), {"__enter__": lambda self: self, "__exit__": lambda *args: None, "read": lambda self: b"<html>Responsibilities: operational reporting</html>"})()
+            urlopen.return_value = response
+            jobs = yello({"id": "yello/ey", "board_id": "board", "employer_name": "EY", "source_type": "direct_employer", "source_priority": 100, "max_pages": 1})
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].id, "yello:board:REQ-1")
+        self.assertIn("operational reporting", jobs[0].description)
     def test_workday_parses_bounded_public_postings(self):
         payloads = [
             {"jobPostings": [{"title": "Business Operations Analyst", "locationsText": "Hyderabad, India", "externalPath": "/job/Hyderabad/Business-Operations-Analyst_JR123", "bulletFields": ["JR123"], "postedOn": "Posted 2 days ago", "jobDescription": "Maintain operational reporting."}]},
