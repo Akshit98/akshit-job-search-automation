@@ -73,6 +73,12 @@ class TrackingTests(unittest.TestCase):
         self.assertNotIn(secret, public_text)
         self.assertNotIn(secret, message)
 
+    def test_actionable_filter_excludes_applied_and_preserves_saved(self):
+        from job_search.tracking import actionable_jobs
+        jobs = [Job(key, "test", "Example", "Operations Analyst", "India", "", "Role", f"https://example.test/{key}") for key in ("applied", "saved", "unknown")]
+        payload = {"jobs": {"applied": {"state": "applied", "note": "private"}, "saved": {"state": "saved"}}}
+        self.assertEqual([j.id for j in actionable_jobs(jobs, payload)], ["saved", "unknown"])
+
     def test_loading_missing_private_state_is_non_mutating(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "private" / "state.json"
