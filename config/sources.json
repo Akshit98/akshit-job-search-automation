@@ -28,6 +28,29 @@
       "ai evaluation"
     ]
   },
+  "fallback_discovery": {
+    "minimum_direct_actionable_candidates": 10,
+    "max_passes": 1,
+    "max_queries_per_pass": 10,
+    "passes": [
+      {
+        "name": "adjacent_and_early_career",
+        "source_ids": ["himalayas/public", "adzuna/india"],
+        "queries": [
+          "crm data specialist",
+          "master data associate",
+          "business operations coordinator",
+          "customer operations associate",
+          "implementation coordinator",
+          "research coordinator",
+          "graduate operations trainee",
+          "operations apprenticeship",
+          "data stewardship associate",
+          "ai quality operations"
+        ]
+      }
+    ]
+  },
   "sources": [
     {
       "id": "greenhouse/remote",
@@ -71,6 +94,39 @@
       "source_type": "direct_employer",
       "source_priority": 100,
       "expected_location_coverage": "India and global remote",
+      "compensation_provenance": "employer_posted"
+    },
+    {
+      "id": "greenhouse/inmobi",
+      "type": "greenhouse",
+      "enabled": true,
+      "employer_name": "InMobi",
+      "board_id": "inmobi",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "India and global",
+      "compensation_provenance": "employer_posted"
+    },
+    {
+      "id": "lever/gohighlevel",
+      "type": "lever",
+      "enabled": true,
+      "employer_name": "HighLevel",
+      "board_id": "gohighlevel",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "India and global remote",
+      "compensation_provenance": "employer_posted"
+    },
+    {
+      "id": "greenhouse/groww",
+      "type": "greenhouse",
+      "enabled": true,
+      "employer_name": "Groww",
+      "board_id": "groww",
+      "source_type": "direct_employer",
+      "source_priority": 100,
+      "expected_location_coverage": "India",
       "compensation_provenance": "employer_posted"
     },
     {

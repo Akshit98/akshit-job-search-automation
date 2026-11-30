@@ -8,7 +8,10 @@ from unittest.mock import patch
 from job_search.core import Job
 from job_search.notify import build_slack_message
 from job_search.report import write_reports
-from job_search.tracking import ALLOWED_STATES, TrackingStore, resolve_private_state_path
+from job_search.tracking import (
+    ALLOWED_STATES, TrackingStore, is_publicly_suppressed,
+    load_public_suppressions, public_suppression_hashes, resolve_private_state_path,
+)
 
 
 class TrackingTests(unittest.TestCase):
@@ -102,6 +105,22 @@ class TrackingTests(unittest.TestCase):
             store = TrackingStore(path, Path(directory))
             self.assertEqual(store.load(), {"version": 1, "jobs": {}})
             self.assertFalse(path.exists())
+
+    def test_public_suppression_contains_only_irreversible_exact_vacancy_hashes(self):
+        applied = Job("lever:employer:req-1", "lever", "Employer", "Operations Analyst", "India", "", "Role", "https://example.test/1")
+        new_requisition = Job("lever:employer:req-2", "lever", "Employer", "Operations Analyst", "India", "", "Role", "https://example.test/2")
+        hashes = public_suppression_hashes(applied)
+        self.assertTrue(is_publicly_suppressed(applied, hashes))
+        self.assertFalse(is_publicly_suppressed(new_requisition, hashes))
+        self.assertNotIn("Employer", json.dumps(sorted(hashes)))
+        self.assertNotIn("Operations Analyst", json.dumps(sorted(hashes)))
+
+    def test_public_suppression_schema_rejects_metadata_or_invalid_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "suppressions.json"
+            path.write_text(json.dumps({"schema_version": 1, "vacancy_identity_hashes": ["not-a-hash"]}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_public_suppressions(path)
 
 
 if __name__ == "__main__":

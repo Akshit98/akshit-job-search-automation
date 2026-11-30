@@ -8,7 +8,7 @@ Verification is scheduled deterministically by application value rather than sou
 
 Eligible full-time roles across India and global/remote roles that explicitly support hiring in India are accepted. Location is primarily an eligibility check, not a hiring-fit bonus. When otherwise comparable roles have the same screening score and freshness, remote roles and Hyderabad are preferred as tie-breakers; Bengaluru and other Indian locations are not downgraded in the score.
 
-Remote internships require explicitly advertised compensation of at least INR 40,000 per month. Onsite or hybrid internships must pay more than INR 40,000 per month. The current parser recognizes INR compensation only.
+No numerical salary floor, ceiling, or disclosure requirement is applied in broad discovery. Published compensation and its provenance remain visible for the user's decision. The current parser recognizes INR compensation only.
 
 Location-restricted remote roles outside India are excluded. The tool never applies automatically.
 
@@ -34,7 +34,7 @@ The preferred experience band is 0-4 years. Roles requiring exactly 5 years may 
 
 ## Compensation quality
 
-The preferred full-time compensation range is INR 9–12 LPA, with INR 10 LPA retained as the automated screening target. Unpublished compensation does not reject an otherwise strong role. Employer-posted compensation below the target is visibly labelled and lowers the screening score. Aggregator estimates are shown as estimates but do not affect the score. Career value is a separate human-review signal and never offsets weak compensation or changes Actual Hiring Fit.
+Compensation is informational and does not create an automated minimum, maximum, disclosure requirement, screening bonus, or screening penalty in broad discovery. Aggregator estimates remain visibly distinguished from employer-posted compensation. Career value stays separate from compensation and Actual Hiring Fit.
 
 Listings are labelled fresh (up to 7 days), recent (8-30 days), older, or unknown. Freshness affects ordering after screening score; an older vacancy remains eligible when it is officially active. Verified-active jobs scoring at least 45 can enter the **Strong shortlist** only when no exclusion applies and evidence is not insufficient. Jobs scoring 30–44, and higher-scoring jobs that remain unverified or evidence-thin, enter the **Review queue**. Jobs below 30 or carrying hard-exclusion signals are suppressed. Confirmed closed roles are removed.
 
@@ -64,6 +64,8 @@ python -m job_search status JOB_ID applied --note "Submitted directly"
 
 Supported states are `new`, `reviewed`, `saved`, `applied`, `interview`, `offer`, `rejected`, `closed`, and `not_pursuing`. The default file is ignored at `private/application_state.json`; set `JOB_SEARCH_PRIVATE_STATE` to use a different private path. `config/application-state.example.json` documents the public schema without personal data. Public suppression/fingerprints and private status history intentionally remain separate layers.
 
+`config/application_suppressions.json` contains only one-way hashes of exact requisition IDs and sanitized application URLs. It carries no employer name, title, status, note, or personal information, and it does not suppress a new requisition merely because it is from the same employer.
+
 Reports are written to `output/latest.md`, `output/jobs.csv`, and `output/jobs.json`. Every run shows all currently active matches and labels first-seen jobs `NEW`. Previously seen IDs are retained in `data/seen_jobs.json`. Seen detection accepts stable source IDs, legacy deployed fingerprints, and versioned current fingerprints; when a direct-employer record replaces a seen aggregator copy, the canonical representative inherits the group's seen status.
 
 `output/jobs.json` uses public report schema v2. Full vacancy records appear exactly once: verified strong records in `jobs` and unresolved records in `review_queue`. `strong_shortlist`, `needs_verification`, `human_review`, `verification_backlog`, and `cold_verification_backlog` contain exact vacancy-ID references to those records. This prevents queue views from multiplying the report size while retaining identities, official links, eligibility, opportunity tiers, compensation, fit summaries, mandatory gaps, and recommended actions. Built-in notification and `actionable` readers accept both the legacy full-record sections and schema-v2 references.
@@ -78,7 +80,7 @@ Application status, notes, and personal history stay in the ignored private loca
 
 ## Sources
 
-- ATS: Greenhouse, Lever, Ashby
+- ATS: Greenhouse, Lever, Ashby, including verified live direct boards for InMobi, HighLevel, and Groww
 - Public job boards: Remote OK, Remotive, Arbeitnow, Himalayas, The Muse
 - Optional aggregators: Adzuna and Jooble
 - Private companion automation: Gmail alerts from LinkedIn, Naukri, Indeed, Foundit, Glassdoor, Wellfound, and Instahyre

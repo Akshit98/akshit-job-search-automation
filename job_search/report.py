@@ -15,7 +15,7 @@ FIELDS = [
     "id", "record_key", "is_new", "company", "title", "location", "workplace",
     "employment_type", "compensation", "compensation_source", "monthly_inr", "annual_inr",
     "minimum_experience_years", "location_tier", "international_eligibility",
-    "eligibility_category", "opportunity_tier", "screening_score",
+    "eligibility_category", "eligibility_evidence", "opportunity_tier", "screening_score",
     "ats_similarity", "actual_hiring_fit", "actual_hiring_fit_status",
     "actual_hiring_fit_raw", "actual_hiring_fit_cap", "actual_hiring_fit_cap_reasons",
     "fit_category_scores", "requirement_coverage_confidence", "unclassified_material_requirements",
@@ -276,6 +276,8 @@ def write_reports(
     if operational_metrics:
         verification = operational_metrics.get("verification", {})
         deduplication = operational_metrics.get("deduplication", {})
+        fallback = operational_metrics.get("fallback_discovery", {})
+        eligibility = operational_metrics.get("geographic_eligibility", {})
         lines += ["## Production metrics", ""]
         lines += [
             "- Verification: " + ", ".join(
@@ -298,6 +300,14 @@ def write_reports(
                     ("distinct_duplicate_groups", "groups"),
                 )
             ),
+            "- Fallback discovery: " + ", ".join(
+                f"{label} {fallback.get(key, 0)}" for key, label in (
+                    ("passes_executed", "passes"),
+                    ("jobs_collected", "raw jobs"),
+                    ("trigger_direct_candidates", "initial direct candidates"),
+                )
+            ),
+            "- Geographic eligibility: " + ", ".join(f"{category} {count}" for category, count in sorted(eligibility.items())),
             "",
         ]
     def append_jobs(title: str, section_jobs: list[Job]) -> None:
@@ -362,7 +372,11 @@ def write_reports(
             ])
 
     append_jobs("Strong shortlist", jobs)
-    append_jobs("Human review", human_review[:20])
+    visible_human = human_review[:20]
+    append_jobs("India-based opportunities", [job for job in visible_human if job.eligibility_category == "A"])
+    append_jobs("International remote confirmed for India", [job for job in visible_human if job.eligibility_category in {"B", "C", "D"}])
+    append_jobs("International relocation with confirmed sponsorship", [job for job in visible_human if job.eligibility_category == "E"])
+    append_jobs("Opportunities requiring eligibility verification", [job for job in visible_human if job.eligibility_category in {"", "F", "G"}])
     backlog_all = verification_backlog + cold_verification_backlog
     if backlog_all:
         backlog_freshness = Counter(age_band(job) for job in backlog_all)

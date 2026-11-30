@@ -13,6 +13,13 @@ from job_search.sources import SourceDiagnostic
 
 
 class WorkflowSafetyTests(unittest.TestCase):
+    def test_console_safe_replaces_unencodable_job_text(self):
+        from job_search.cli import _console_safe
+        class Console:
+            encoding = "cp1252"
+        with patch("job_search.cli.sys.stdout", Console()):
+            self.assertEqual(_console_safe("Digital Operations - Mēta"), "Digital Operations - M?ta")
+
     def test_same_fingerprint_never_bypasses_conservative_vacancy_identity(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
