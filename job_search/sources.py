@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 from html import unescape
 from html.parser import HTMLParser
-from urllib.parse import quote, urlencode, urljoin, urlparse
+from urllib.parse import parse_qs, quote, urlencode, urljoin, urlparse
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
@@ -609,6 +609,13 @@ def _career_detail(url: str, fallback_title: str, row_text: str, expected_host: 
         )
         identifier = match.group(1) if match else ""
     if not identifier:
+        query_values = parse_qs(urlparse(url).query)
+        for key in ("pid", "jobId", "job_id", "jobid", "requisitionId", "id"):
+            values = query_values.get(key)
+            if values and values[0]:
+                identifier = values[0]
+                break
+    if not identifier:
         parts = [part for part in urlparse(url).path.split("/") if part]
         identifier = parts[-1] if parts else url
     location = _career_location(posting) or _career_labeled_value(page_text, ("Location", "Location(s)", "Locations"))
@@ -664,10 +671,14 @@ def html_career(site: str | dict[str, Any]) -> list[Job]:
             parsed = urlparse(href)
             if parsed.scheme != "https" or (parsed.hostname or "").lower() != expected_host.lower():
                 continue
-            if re.search(job_pattern, parsed.path, flags=re.I):
+            link_target = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+            if re.search(job_pattern, parsed.path, flags=re.I) or re.search(job_pattern, link_target, flags=re.I):
                 if href not in listings:
                     listings[href] = {"title": link["text"], "row_text": link["row_text"]}
-            elif pagination_pattern and re.search(pagination_pattern, parsed.path, flags=re.I):
+            elif pagination_pattern and (
+                re.search(pagination_pattern, parsed.path, flags=re.I)
+                or re.search(pagination_pattern, link_target, flags=re.I)
+            ):
                 if href not in seen_pages:
                     next_pages.append(href)
         for href in next_pages:
