@@ -1,128 +1,112 @@
 # Latest matching jobs
 
-Generated: 2026-12-01T11:26:27+00:00
-Strong shortlist: 2 (2 NEW)
-Review queue: 2099
-Human review: 128
-Verification backlog: 1899
-Cold verification backlog: 72
-Suppressed: 7872
+Generated: 2026-12-01T18:56:38+00:00
+Strong shortlist: 0 (0 NEW)
+Review queue: 2239
+Human review: 135
+Verification backlog: 2027
+Cold verification backlog: 77
+Suppressed: 8579
 
 Screening scores are automated prioritization signals. Actual Hiring Fit is a separate evidence-based assessment and is shown only when the job description contains sufficient detail.
 
 ## Source coverage
 
-Adzuna: 664 | Jobgether: 911 | Jooble: 16 | Remote OK: 4 | Remotive: 1 | ashby: 30 | greenhouse: 143 | html_career: 13 | lever: 139 | oracle: 40 | phenom: 38 | smartrecruiters: 17 | workday: 73 | yello: 12
+Adzuna: 656 | Himalayas: 68 | Jobgether: 988 | Jooble: 16 | Remote OK: 3 | Remotive: 1 | ashby: 30 | greenhouse: 149 | html_career: 11 | lever: 140 | oracle: 40 | phenom: 41 | smartrecruiters: 16 | workday: 69 | yello: 11
 
 ## Run notes
 
 - A configured source failed; see the categorized source-health entry.
-- Removed 15 definitively closed or expired job posting(s).
-- Could not independently verify 1980 application page(s); retained only in the review queue.
+- Removed 17 definitively closed or expired job posting(s).
+- Could not independently verify 2113 application page(s); retained only in the review queue.
 
 ## Source health
 
 - greenhouse/remote: zero_results — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0)
-- lever/sprinto: successful — collection(raw 29, exact-ID duplicates 0); eligibility(eligible 29, rejected 0, hard exclusions subset 7); canonical dedup(non-canonical 0); verification(submitted 0, active 2, closed 0, unresolved 13); final(strong 0, review 15, visible 15, suppressed raw-minus-visible 14)
-- lever/cprime: successful — collection(raw 7, exact-ID duplicates 0); eligibility(eligible 7, rejected 0, hard exclusions subset 2); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 3)
-- lever/jumpcloud: successful — collection(raw 34, exact-ID duplicates 0); eligibility(eligible 34, rejected 0, hard exclusions subset 12); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 22); final(strong 0, review 22, visible 22, suppressed raw-minus-visible 12)
+- lever/sprinto: successful — collection(raw 29, exact-ID duplicates 0); eligibility(eligible 29, rejected 0, hard exclusions subset 7); canonical dedup(non-canonical 0); verification(submitted 1, active 2, closed 0, unresolved 13); final(strong 0, review 15, visible 15, suppressed raw-minus-visible 14)
+- lever/cprime: successful — collection(raw 6, exact-ID duplicates 0); eligibility(eligible 6, rejected 0, hard exclusions subset 1); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 2)
+- lever/jumpcloud: successful — collection(raw 36, exact-ID duplicates 0); eligibility(eligible 36, rejected 0, hard exclusions subset 13); canonical dedup(non-canonical 0); verification(submitted 1, active 1, closed 0, unresolved 22); final(strong 0, review 23, visible 23, suppressed raw-minus-visible 13)
 - greenhouse/inmobi: successful — collection(raw 65, exact-ID duplicates 0); eligibility(eligible 65, rejected 0, hard exclusions subset 15); canonical dedup(non-canonical 0); verification(submitted 0, active 9, closed 0, unresolved 22); final(strong 0, review 31, visible 31, suppressed raw-minus-visible 34)
 - lever/gohighlevel: successful — collection(raw 90, exact-ID duplicates 0); eligibility(eligible 90, rejected 0, hard exclusions subset 35); canonical dedup(non-canonical 0); verification(submitted 0, active 8, closed 0, unresolved 31); final(strong 0, review 39, visible 39, suppressed raw-minus-visible 51)
 - greenhouse/groww: successful — collection(raw 9, exact-ID duplicates 0); eligibility(eligible 9, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 1, closed 0, unresolved 0); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 8)
-- greenhouse/zoominfo: successful — collection(raw 89, exact-ID duplicates 0); eligibility(eligible 89, rejected 0, hard exclusions subset 14); canonical dedup(non-canonical 0); verification(submitted 0, active 51, closed 0, unresolved 19); final(strong 0, review 70, visible 70, suppressed raw-minus-visible 19)
-- greenhouse/ghx: successful — collection(raw 34, exact-ID duplicates 0); eligibility(eligible 34, rejected 0, hard exclusions subset 13); canonical dedup(non-canonical 0); verification(submitted 0, active 12, closed 0, unresolved 0); final(strong 0, review 12, visible 12, suppressed raw-minus-visible 22)
+- greenhouse/zoominfo: successful — collection(raw 92, exact-ID duplicates 0); eligibility(eligible 92, rejected 0, hard exclusions subset 14); canonical dedup(non-canonical 0); verification(submitted 1, active 52, closed 0, unresolved 20); final(strong 0, review 72, visible 72, suppressed raw-minus-visible 20)
+- greenhouse/ghx: successful — collection(raw 36, exact-ID duplicates 0); eligibility(eligible 36, rejected 0, hard exclusions subset 12); canonical dedup(non-canonical 0); verification(submitted 3, active 15, closed 0, unresolved 0); final(strong 0, review 15, visible 15, suppressed raw-minus-visible 21)
 - lever/dnb: successful — collection(raw 93, exact-ID duplicates 0); eligibility(eligible 93, rejected 0, hard exclusions subset 19); canonical dedup(non-canonical 0); verification(submitted 0, active 26, closed 0, unresolved 33); final(strong 0, review 59, visible 59, suppressed raw-minus-visible 34)
-- yello/ey-early-career: successful — collection(raw 75, exact-ID duplicates 1); eligibility(eligible 74, rejected 0, hard exclusions subset 11); canonical dedup(non-canonical 0); verification(submitted 1, active 0, closed 0, unresolved 12); final(strong 0, review 12, visible 12, suppressed raw-minus-visible 63)
-- workday/amgen: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 14); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 96)
-- workday/bayer: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 16); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 96)
-- workday/spglobal: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 35); canonical dedup(non-canonical 0); verification(submitted 1, active 0, closed 1, unresolved 9); final(strong 0, review 9, visible 9, suppressed raw-minus-visible 91)
-- workday/cisco: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 81); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 1); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 99)
+- yello/ey-early-career: successful — collection(raw 75, exact-ID duplicates 0); eligibility(eligible 75, rejected 0, hard exclusions subset 11); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 11); final(strong 0, review 11, visible 11, suppressed raw-minus-visible 64)
+- workday/amgen: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 15); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 96)
+- workday/bayer: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 17); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 3); final(strong 0, review 3, visible 3, suppressed raw-minus-visible 97)
+- workday/spglobal: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 35); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 9); final(strong 0, review 9, visible 9, suppressed raw-minus-visible 91)
+- workday/cisco: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 82); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 100)
 - workday/adobe: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 50); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 12); final(strong 0, review 12, visible 12, suppressed raw-minus-visible 88)
-- workday/cigna: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 18); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 96)
-- lever/jobgether: successful — collection(raw 4110, exact-ID duplicates 0); eligibility(eligible 4110, rejected 0, hard exclusions subset 785); canonical dedup(non-canonical 1975); verification(submitted 14, active 0, closed 0, unresolved 911); final(strong 0, review 911, visible 911, suppressed raw-minus-visible 3199)
+- workday/cigna: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 15); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 96)
+- lever/jobgether: successful — collection(raw 4432, exact-ID duplicates 0); eligibility(eligible 4432, rejected 0, hard exclusions subset 866); canonical dedup(non-canonical 2065); verification(submitted 23, active 0, closed 0, unresolved 988); final(strong 0, review 988, visible 988, suppressed raw-minus-visible 3444)
 - ashby/deel: zero_results — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0)
-- remoteok/public: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 69); canonical dedup(non-canonical 2); verification(submitted 0, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 96)
+- remoteok/public: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 71); canonical dedup(non-canonical 2); verification(submitted 0, active 0, closed 0, unresolved 3); final(strong 0, review 3, visible 3, suppressed raw-minus-visible 97)
 - remotive/public: successful — collection(raw 16, exact-ID duplicates 0); eligibility(eligible 16, rejected 0, hard exclusions subset 5); canonical dedup(non-canonical 2); verification(submitted 0, active 0, closed 0, unresolved 1); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 15)
 - arbeitnow/public: disabled — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0) (disabled by configuration)
-- himalayas/public: http_failure — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0) (HTTP 429)
+- himalayas/public: successful — collection(raw 480, exact-ID duplicates 106); eligibility(eligible 374, rejected 0, hard exclusions subset 109); canonical dedup(non-canonical 3); verification(submitted 22, active 0, closed 0, unresolved 68); final(strong 0, review 68, visible 68, suppressed raw-minus-visible 412)
 - themuse/public: disabled — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0) (disabled by configuration)
-- adzuna/india: successful — collection(raw 1200, exact-ID duplicates 39); eligibility(eligible 1161, rejected 0, hard exclusions subset 82); canonical dedup(non-canonical 167); verification(submitted 21, active 0, closed 0, unresolved 664); final(strong 0, review 664, visible 664, suppressed raw-minus-visible 536)
-- jooble/india: successful — collection(raw 755, exact-ID duplicates 647); eligibility(eligible 108, rejected 0, hard exclusions subset 30); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 16); final(strong 0, review 16, visible 16, suppressed raw-minus-visible 739)
-- workday/wellsfargo: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 4); canonical dedup(non-canonical 0); verification(submitted 5, active 0, closed 0, unresolved 13); final(strong 0, review 13, visible 13, suppressed raw-minus-visible 87)
-- workday/gartner: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 48); canonical dedup(non-canonical 0); verification(submitted 1, active 0, closed 1, unresolved 7); final(strong 0, review 7, visible 7, suppressed raw-minus-visible 93)
-- smartrecruiters/servicenow: successful — collection(raw 26, exact-ID duplicates 0); eligibility(eligible 26, rejected 0, hard exclusions subset 4); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 17); final(strong 0, review 17, visible 17, suppressed raw-minus-visible 9)
-- workday/ryan: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 11); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 1); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 99)
-- workday/salesforce: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 57); canonical dedup(non-canonical 0); verification(submitted 3, active 0, closed 3, unresolved 8); final(strong 0, review 8, visible 8, suppressed raw-minus-visible 92)
-- workday/cushmanwakefield: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 13); canonical dedup(non-canonical 0); verification(submitted 3, active 0, closed 3, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 100)
-- phenom/nttdata: successful — collection(raw 300, exact-ID duplicates 0); eligibility(eligible 300, rejected 0, hard exclusions subset 132); canonical dedup(non-canonical 0); verification(submitted 1, active 1, closed 0, unresolved 13); final(strong 0, review 14, visible 14, suppressed raw-minus-visible 286)
-- html_career/deloitte-usi: successful — collection(raw 30, exact-ID duplicates 0); eligibility(eligible 30, rejected 0, hard exclusions subset 11); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 30)
-- oracle/americanexpress: successful — collection(raw 300, exact-ID duplicates 0); eligibility(eligible 300, rejected 0, hard exclusions subset 61); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 30); final(strong 0, review 30, visible 30, suppressed raw-minus-visible 270)
-- workday/citi: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 31); canonical dedup(non-canonical 0); verification(submitted 5, active 0, closed 5, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 96)
-- workday/rollsroyce: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 28); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 3); final(strong 0, review 3, visible 3, suppressed raw-minus-visible 97)
-- html_career/siemens: successful — collection(raw 30, exact-ID duplicates 0); eligibility(eligible 30, rejected 0, hard exclusions subset 2); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 7); final(strong 0, review 7, visible 7, suppressed raw-minus-visible 23)
-- ashby/g2: successful — collection(raw 45, exact-ID duplicates 0); eligibility(eligible 45, rejected 0, hard exclusions subset 15); canonical dedup(non-canonical 0); verification(submitted 10, active 0, closed 0, unresolved 30); final(strong 0, review 30, visible 30, suppressed raw-minus-visible 15)
+- adzuna/india: successful — collection(raw 1200, exact-ID duplicates 38); eligibility(eligible 1162, rejected 0, hard exclusions subset 83); canonical dedup(non-canonical 177); verification(submitted 19, active 0, closed 0, unresolved 656); final(strong 0, review 656, visible 656, suppressed raw-minus-visible 544)
+- jooble/india: successful — collection(raw 796, exact-ID duplicates 689); eligibility(eligible 107, rejected 0, hard exclusions subset 33); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 16); final(strong 0, review 16, visible 16, suppressed raw-minus-visible 780)
+- workday/wellsfargo: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 9); canonical dedup(non-canonical 0); verification(submitted 5, active 0, closed 0, unresolved 5); final(strong 0, review 5, visible 5, suppressed raw-minus-visible 95)
+- workday/gartner: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 46); canonical dedup(non-canonical 0); verification(submitted 2, active 0, closed 2, unresolved 7); final(strong 0, review 7, visible 7, suppressed raw-minus-visible 93)
+- smartrecruiters/servicenow: successful — collection(raw 26, exact-ID duplicates 0); eligibility(eligible 26, rejected 0, hard exclusions subset 4); canonical dedup(non-canonical 0); verification(submitted 2, active 0, closed 0, unresolved 16); final(strong 0, review 16, visible 16, suppressed raw-minus-visible 10)
+- workday/ryan: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 12); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 1); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 99)
+- workday/salesforce: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 57); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 7); final(strong 0, review 7, visible 7, suppressed raw-minus-visible 93)
+- workday/cushmanwakefield: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 16); canonical dedup(non-canonical 0); verification(submitted 10, active 0, closed 10, unresolved 3); final(strong 0, review 3, visible 3, suppressed raw-minus-visible 97)
+- phenom/nttdata: successful — collection(raw 300, exact-ID duplicates 0); eligibility(eligible 300, rejected 0, hard exclusions subset 131); canonical dedup(non-canonical 0); verification(submitted 2, active 2, closed 0, unresolved 14); final(strong 0, review 16, visible 16, suppressed raw-minus-visible 284)
+- html_career/deloitte-usi: successful — collection(raw 30, exact-ID duplicates 0); eligibility(eligible 30, rejected 0, hard exclusions subset 10); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 30)
+- oracle/americanexpress: successful — collection(raw 300, exact-ID duplicates 0); eligibility(eligible 300, rejected 0, hard exclusions subset 63); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 30); final(strong 0, review 30, visible 30, suppressed raw-minus-visible 270)
+- workday/citi: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 35); canonical dedup(non-canonical 0); verification(submitted 2, active 0, closed 2, unresolved 6); final(strong 0, review 6, visible 6, suppressed raw-minus-visible 94)
+- workday/rollsroyce: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 26); canonical dedup(non-canonical 0); verification(submitted 2, active 0, closed 2, unresolved 3); final(strong 0, review 3, visible 3, suppressed raw-minus-visible 97)
+- html_career/siemens: successful — collection(raw 30, exact-ID duplicates 0); eligibility(eligible 30, rejected 0, hard exclusions subset 3); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 7); final(strong 0, review 7, visible 7, suppressed raw-minus-visible 23)
+- ashby/g2: successful — collection(raw 45, exact-ID duplicates 0); eligibility(eligible 45, rejected 0, hard exclusions subset 15); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 30); final(strong 0, review 30, visible 30, suppressed raw-minus-visible 15)
 - html_career/mckinsey: timeout — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0) (request timed out)
-- oracle/akamai: successful — collection(raw 300, exact-ID duplicates 0); eligibility(eligible 300, rejected 0, hard exclusions subset 239); canonical dedup(non-canonical 0); verification(submitted 2, active 0, closed 0, unresolved 10); final(strong 0, review 10, visible 10, suppressed raw-minus-visible 290)
-- phenom/franklintempleton: successful — collection(raw 268, exact-ID duplicates 0); eligibility(eligible 268, rejected 0, hard exclusions subset 104); canonical dedup(non-canonical 0); verification(submitted 16, active 0, closed 0, unresolved 20); final(strong 0, review 20, visible 20, suppressed raw-minus-visible 248)
+- oracle/akamai: successful — collection(raw 297, exact-ID duplicates 0); eligibility(eligible 297, rejected 0, hard exclusions subset 237); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 10); final(strong 0, review 10, visible 10, suppressed raw-minus-visible 287)
+- phenom/franklintempleton: successful — collection(raw 268, exact-ID duplicates 0); eligibility(eligible 268, rejected 0, hard exclusions subset 104); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 20); final(strong 0, review 20, visible 20, suppressed raw-minus-visible 248)
 - html_career/morganstanley: zero_results — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0)
-- workday/accenture: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 20); canonical dedup(non-canonical 0); verification(submitted 1, active 0, closed 1, unresolved 1); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 99)
-- phenom/pg: successful — collection(raw 300, exact-ID duplicates 0); eligibility(eligible 300, rejected 0, hard exclusions subset 35); canonical dedup(non-canonical 20); verification(submitted 4, active 0, closed 0, unresolved 4); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 296)
-- workday/crowdstrike: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 42); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 2); final(strong 0, review 2, visible 2, suppressed raw-minus-visible 98)
-- greenhouse/wrike: successful — collection(raw 58, exact-ID duplicates 0); eligibility(eligible 58, rejected 0, hard exclusions subset 29); canonical dedup(non-canonical 0); verification(submitted 6, active 6, closed 0, unresolved 23); final(strong 0, review 29, visible 29, suppressed raw-minus-visible 29)
+- workday/accenture: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 20); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 2); final(strong 0, review 2, visible 2, suppressed raw-minus-visible 98)
+- phenom/pg: successful — collection(raw 300, exact-ID duplicates 0); eligibility(eligible 300, rejected 0, hard exclusions subset 36); canonical dedup(non-canonical 17); verification(submitted 1, active 0, closed 0, unresolved 5); final(strong 0, review 5, visible 5, suppressed raw-minus-visible 295)
+- workday/crowdstrike: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 47); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 2); final(strong 0, review 2, visible 2, suppressed raw-minus-visible 98)
+- greenhouse/wrike: successful — collection(raw 59, exact-ID duplicates 0); eligibility(eligible 59, rejected 0, hard exclusions subset 29); canonical dedup(non-canonical 0); verification(submitted 1, active 7, closed 0, unresolved 23); final(strong 0, review 30, visible 30, suppressed raw-minus-visible 29)
 - html_career/te-connectivity: zero_results — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0)
-- workday/bakertilly: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 12); canonical dedup(non-canonical 0); verification(submitted 1, active 0, closed 1, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 100)
-- html_career/hitachi: successful — collection(raw 10, exact-ID duplicates 0); eligibility(eligible 10, rejected 0, hard exclusions subset 2); canonical dedup(non-canonical 0); verification(submitted 5, active 5, closed 0, unresolved 1); final(strong 2, review 4, visible 6, suppressed raw-minus-visible 4)
+- workday/bakertilly: successful — collection(raw 100, exact-ID duplicates 0); eligibility(eligible 100, rejected 0, hard exclusions subset 12); canonical dedup(non-canonical 0); verification(submitted 1, active 0, closed 1, unresolved 1); final(strong 0, review 1, visible 1, suppressed raw-minus-visible 99)
+- html_career/hitachi: successful — collection(raw 8, exact-ID duplicates 0); eligibility(eligible 8, rejected 0, hard exclusions subset 3); canonical dedup(non-canonical 0); verification(submitted 2, active 3, closed 0, unresolved 1); final(strong 0, review 4, visible 4, suppressed raw-minus-visible 4)
 - html_career/trinet: zero_results — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0)
 - html_career/qualcomm: zero_results — collection(raw 0, exact-ID duplicates 0); eligibility(eligible 0, rejected 0, hard exclusions subset 0); canonical dedup(non-canonical 0); verification(submitted 0, active 0, closed 0, unresolved 0); final(strong 0, review 0, visible 0, suppressed raw-minus-visible 0)
 
 ## Verification health
 
-- cached_verified_active: 110
-- canonical_destination_unresolved: 27
-- http_blocked: 377
-- http_not_found: 44
-- no_structured_job_description: 73
-- page_inaccessible: 13
+- cached_verified_active: 116
+- canonical_destination_unresolved: 28
+- http_blocked: 430
+- http_not_found: 48
+- no_structured_job_description: 70
+- page_inaccessible: 5
 - timeout: 3
-- verification_budget_exhausted: 1372
-- verification_not_attempted: 71
-- verified_active: 11
-- Verified Active freshness: 0-30: 98, 31-60: 16, 61-90: 3, 91-365: 4
-- Unverified freshness: 0-30: 1375, 31-60: 168, 61-90: 94, 91-365: 176, >365: 75, unknown: 92
-- Stale Unverified Aggregator freshness: 0-30: 1219, 31-60: 104, 61-90: 66, 91-365: 130, >365: 72
+- verification_budget_exhausted: 1453
+- verification_not_attempted: 76
+- verified_active: 10
+- Verified Active freshness: 0-30: 103, 31-60: 16, 61-90: 3, 91-365: 4
+- Unverified freshness: 0-30: 1508, 31-60: 168, 61-90: 100, 91-365: 170, >365: 80, unknown: 87
+- Stale Unverified Aggregator freshness: 0-30: 1285, 31-60: 105, 61-90: 69, 91-365: 124, >365: 77
 
 ## Production metrics
 
-- Verification: candidates 2116, submitted 100, deferred by cap 1372, skipped by backoff 462, cached active 110, HTTP requests 114, redirects 0, unsafe destinations rejected 0
-- Deduplication: raw 9973, exact-ID removed 687, canonical removed 2166, groups 517
-- Fallback discovery: passes 0, raw jobs 0, initial direct candidates 16
-- Geographic eligibility: A 928, C 56, F 213, G 904
+- Verification: candidates 2256, submitted 100, deferred by cap 1453, skipped by backoff 510, cached active 116, HTTP requests 125, redirects 2, unsafe destinations rejected 0
+- Deduplication: raw 10818, exact-ID removed 833, canonical removed 2266, groups 623
+- Fallback discovery: passes 0, raw jobs 0, initial direct candidates 15
+- Geographic eligibility: A 956, C 68, F 206, G 1009
 
 ## Strong shortlist
 
-### NEW - [L&I – Data Management & Power BI Specialist](https://careers.hitachi.com/l-i-data-management-power-bi-specialist/job/R0153777)
-
-Hitachi | Source: html_career | Bengaluru, KA, IN | remote_india | Screening 65/100 | active | fresh (0 days old) | Pay not disclosed | Minimum experience: 1 years
-
-Why: title/function relevance: primary — data management; verified candidate-skill overlap: data quality, data validation, microsoft excel, reporting; learning only: sql, power bi; experience gaps: business requirements; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; minimum experience: 1 years; pay not disclosed; no score penalty; location classification: remote_india; freshness: fresh; verification: active; screening queue: strong_shortlist
-
-Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 27%)
-ATS/Resume Similarity: 41/100
-
-### NEW - [Data Quality Management professional (Material)](https://careers.hitachi.com/data-quality-management-professional-material/job/R0153257)
-
-Hitachi | Source: html_career | Chennai, TN, IN | remote_india | Screening 45/100 | active | fresh (0 days old) | Pay not disclosed
-
-Why: title/function relevance: primary — data quality; verified candidate-skill overlap: data quality, reporting; learning only: power bi; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; pay not disclosed; no score penalty; location classification: remote_india; freshness: fresh; verification: active; screening queue: strong_shortlist
-
-Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 0%)
-ATS/Resume Similarity: 24/100
+No jobs in this section.
 
 ## India-based opportunities
 
 ### [Associate Analyst – Business Operations](https://www.adzuna.in/details/5959020404)
 
-PrimeTalentBridge | Source: Adzuna | India | other_india | Screening 52/100 | unverified | recent (21 days old) | Pay not disclosed
+PrimeTalentBridge | Source: Adzuna | India | other_india | Screening 52/100 | unverified | recent (22 days old) | Pay not disclosed
 
 Why: title/function relevance: primary — business operations; verified candidate-skill overlap: quality assurance, reporting; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; pay not disclosed; no score penalty; location classification: other_india; freshness: recent; verification: unverified; screening queue: review_queue
 
@@ -140,7 +124,7 @@ ATS/Resume Similarity: 11/100
 
 ### [Team Leader – Master Data Management](https://www.adzuna.in/details/5981442243)
 
-EaseBiz FinTech Solutions LLP | Source: Adzuna | Ahmedabad, Gujarat | other_india | Screening 47/100 | unverified | fresh (2 days old) | INR 600000-840000 per year (aggregator estimate; excluded from score)
+EaseBiz FinTech Solutions LLP | Source: Adzuna | Ahmedabad, Gujarat | other_india | Screening 47/100 | unverified | fresh (3 days old) | INR 600000-840000 per year (aggregator estimate; excluded from score)
 
 Why: title/function relevance: primary — master data, data management; verified candidate-skill overlap: data quality; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: partial; aggregator pay estimate excluded from screening score; location classification: other_india; freshness: fresh; verification: unverified; screening queue: review_queue
 
@@ -158,7 +142,7 @@ ATS/Resume Similarity: 15/100
 
 ### [Master Data Management Operator](https://www.adzuna.in/details/5963066757)
 
-FLSmidth | Source: Adzuna | Chennai, Tamil Nadu | other_india | Screening 47/100 | unverified | recent (18 days old) | Pay not disclosed
+FLSmidth | Source: Adzuna | Chennai, Tamil Nadu | other_india | Screening 47/100 | unverified | recent (19 days old) | Pay not disclosed
 
 Why: title/function relevance: primary — master data, data management; verified candidate-skill overlap: data quality; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: partial; pay not disclosed; no score penalty; location classification: other_india; freshness: recent; verification: unverified; screening queue: review_queue
 
@@ -167,14 +151,14 @@ ATS/Resume Similarity: 15/100
 
 ### [MDM - Analyst (Article Master data)](https://www.adzuna.in/details/5955424722)
 
-METRO Global Solution Center IN | Source: Adzuna | Pune, Maharashtra | other_india | Screening 47/100 | unverified | recent (24 days old) | Pay not disclosed | Minimum experience: 3 years
+METRO Global Solution Center IN | Source: Adzuna | Pune, Maharashtra | other_india | Screening 47/100 | unverified | recent (25 days old) | Pay not disclosed | Minimum experience: 3 years
 
 Why: title/function relevance: primary — master data; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; minimum experience: 3 years; pay not disclosed; no score penalty; location classification: other_india; freshness: recent; verification: unverified; screening queue: review_queue
 
 Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 0%)
 ATS/Resume Similarity: 67/100
 
-### NEW - [Data Quality - KDE Testing (Offshore)](https://www.adzuna.in/details/5978631594)
+### [Data Quality - KDE Testing (Offshore)](https://www.adzuna.in/details/5978631594)
 
 Ness Digital Engineering | Source: Adzuna | India | other_india | Screening 46/100 | unverified | fresh (5 days old) | Pay not disclosed
 
@@ -183,16 +167,7 @@ Why: title/function relevance: primary — data quality; verified candidate-skil
 Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 0%)
 ATS/Resume Similarity: 25/100
 
-### NEW - [HR Specialist I - HR Ops](https://careers.hitachi.com/hr-specialist-i-hr-ops/job/R0141589)
-
-Hitachi | Source: html_career | Bengaluru, KA, IN | remote_india | Screening 44/100 | active | fresh (0 days old) | Pay not disclosed
-
-Why: description relevance: primary — data quality, data integrity, data management; verified candidate-skill overlap: data quality, reporting; supporting candidate-skill overlap: process improvement, sla, root cause analysis; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; pay not disclosed; no score penalty; location classification: remote_india; freshness: fresh; verification: active; screening queue: review_queue
-
-Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 13%)
-ATS/Resume Similarity: 20/100
-
-### NEW - [Data Analyst](https://careers.hitachi.com/data-analyst/job/R0153262)
+### [Data Analyst](https://careers.hitachi.com/data-analyst/job/R0153262)
 
 Hitachi | Source: html_career | Chennai, TN, IN | other_india | Screening 42/100 | active | fresh (0 days old) | Pay not disclosed
 
@@ -203,7 +178,7 @@ ATS/Resume Similarity: 31/100
 
 ### [Talent Management Partner](https://jobs.lever.co/gohighlevel/2d078c69-5573-4ddb-a531-445b462c9160)
 
-HighLevel | Source: lever | India | remote_india | Screening 42/100 | active | older (74 days old) | Pay not disclosed
+HighLevel | Source: lever | India | remote_india | Screening 42/100 | active | older (75 days old) | Pay not disclosed
 
 Why: description relevance: primary — data quality, data validation; verified candidate-skill overlap: data quality, data validation, google sheets, reporting; supporting candidate-skill overlap: chatgpt; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: partial; pay not disclosed; no score penalty; location classification: remote_india; freshness: older; verification: active; screening queue: review_queue
 
@@ -218,6 +193,15 @@ Why: title/function relevance: adjacent — operations specialist, marketing ope
 
 Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 20%)
 ATS/Resume Similarity: 25/100
+
+### NEW - [Business Process Quality Experienced Professional](https://careers.hitachi.com/business-process-quality-experienced-professional/job/R0154093)
+
+Hitachi | Source: html_career | Chennai, TN, IN | remote_india | Screening 36/100 | active | fresh (0 days old) | Pay not disclosed | Minimum experience: 8 years
+
+Why: title/function relevance: primary — process quality; verified candidate-skill overlap: reporting, process documentation; learning only: power bi, microsoft 365; experience gaps: business requirements; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; minimum experience: 8 years; pay not disclosed; no score penalty; location classification: remote_india; freshness: fresh; verification: active; screening queue: review_queue
+
+Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 0%)
+ATS/Resume Similarity: 13/100
 
 ### [Revenue & Operations Intern](https://jobs.lever.co/Sprinto/856517f8-cc53-4d48-a5aa-137734e61489)
 
@@ -236,6 +220,15 @@ Why: title/function relevance: primary — business operations; verified candida
 
 Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 17%)
 ATS/Resume Similarity: 17/100
+
+### NEW - [Document Intelligence Analyst II](https://job-boards.greenhouse.io/globalhealthcareexchangeinc/jobs/4734613005)
+
+GHX | Source: greenhouse | Hyderabad, Telangana, India | hyderabad | Screening 32/100 | active | fresh (0 days old) | Pay not disclosed | Minimum experience: 2 years
+
+Why: description relevance: primary — data verification; verified candidate-skill overlap: quality assurance, reporting, process documentation; supporting candidate-skill overlap: sla; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; minimum experience: 2 years; pay not disclosed; no score penalty; location classification: hyderabad; freshness: fresh; verification: active; screening queue: review_queue
+
+Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 12%)
+ATS/Resume Similarity: 16/100
 
 ### [Apprentice (R-20146)](https://jobs.lever.co/dnb/b153fc05-ee29-45fc-80b6-3620b357e16a)
 
@@ -274,18 +267,18 @@ No jobs in this section.
 
 ## Opportunities requiring eligibility verification
 
-### NEW - [Business Systems Analyst](https://franklintempleton.wd5.myworkdayjobs.com/Primary-External-1/job/Poznan-Poland/Business-Systems-Analyst_870261/apply)
+### NEW - [SAP Master Data & Digitalization Expert (100%)](https://himalayas.app/companies/ffi-advisory/jobs/sap-master-data-digitalization-expert-100)
 
-F4418 Franklin Templeton Investments Poland Sp. z o. o. | Source: phenom | Poznan, Poland | international_or_eligibility_unknown | Screening 49/100 | unverified | recent (24 days old) | Pay not disclosed
+FFI Advisory | Source: Himalayas | Switzerland | international_or_eligibility_unknown | Screening 54/100 | unverified | fresh (0 days old) | Pay not disclosed
 
-Why: title/function relevance: adjacent — business systems analyst; verified candidate-skill overlap: data quality, reporting, process documentation; supporting candidate-skill overlap: root cause analysis; learning only: sql, microsoft 365; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; pay not disclosed; no score penalty; location classification: international_or_eligibility_unknown; freshness: recent; verification: unverified; screening queue: review_queue
+Why: title/function relevance: primary — master data; verified candidate-skill overlap: data quality, data cleansing; supporting candidate-skill overlap: root cause analysis; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: partial; pay not disclosed; no score penalty; location classification: international_or_eligibility_unknown; freshness: fresh; verification: unverified; screening queue: review_queue
 
-Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 14%)
-ATS/Resume Similarity: 8/100
+Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 8%)
+ATS/Resume Similarity: 4/100
 
 ### [Research Specialist I](https://www.zoominfo.com/careers?gh_jid=8906825002)
 
-ZoomInfo | Source: greenhouse | Vancouver, Washington, United States | international_or_eligibility_unknown | Screening 32/100 | active | recent (27 days old) | Pay not disclosed
+ZoomInfo | Source: greenhouse | Vancouver, Washington, United States | international_or_eligibility_unknown | Screening 32/100 | active | recent (28 days old) | Pay not disclosed
 
 Why: description relevance: primary — market research; verified candidate-skill overlap: quality assurance, market research, google sheets; supporting candidate-skill overlap: zoominfo; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; pay not disclosed; no score penalty; location classification: international_or_eligibility_unknown; freshness: recent; verification: active; screening queue: review_queue
 
@@ -301,22 +294,13 @@ Why: title/function relevance: adjacent — operations coordinator; learning onl
 Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 5%)
 ATS/Resume Similarity: 4/100
 
-### [Talent Acquisition Onboarding and Operations Specialist](https://jobs.lever.co/dnb/409f6e3f-9de0-4fdc-9a30-d579f1335e95)
-
-Dun & Bradstreet | Source: lever | Jacksonville - Florida - United States | international_or_eligibility_unknown | Screening 30/100 | active | recent (24 days old) | Pay not disclosed | Minimum experience: 5 years
-
-Why: title/function relevance: adjacent — operations specialist; verified candidate-skill overlap: reporting, process documentation; supporting candidate-skill overlap: process improvement, dun & bradstreet; learning only: microsoft 365; experience gaps: workflow automation; domain compatibility: compatible or unknown; seniority: individual_contributor_or_unknown; evidence quality: sufficient; minimum experience: 5 years; pay not disclosed; no score penalty; location classification: international_or_eligibility_unknown; freshness: recent; verification: active; screening queue: review_queue
-
-Actual Hiring Fit: Not assessed (insufficient reliable job-description evidence; requirement coverage 19%)
-ATS/Resume Similarity: 24/100
-
 ## Verification backlog
 
-- Total: 1971
-- NEW: 208
-- Awaiting retry: 455
-- Budget deferred: 1372
-- Cold stale aggregator: 72
-- Freshness: 0-30: 1367, 31-60: 167, 61-90: 94, 91-365: 176, >365: 75, unknown: 92
+- Total: 2104
+- NEW: 143
+- Awaiting retry: 502
+- Budget deferred: 1453
+- Cold stale aggregator: 77
+- Freshness: 0-30: 1500, 31-60: 167, 61-90: 100, 91-365: 170, >365: 80, unknown: 87
 
 Full backlog records remain available in JSON and CSV.
