@@ -193,6 +193,118 @@
       "endpoint": "html_career/siemens",
       "status": "configured_pending_live_validation",
       "coverage": "India"
+    },
+    {
+      "employer": "G2",
+      "career_url": "https://company.g2.com/careers/open-positions",
+      "platform": "Ashby",
+      "endpoint": "ashby/g2",
+      "status": "configured_pending_live_validation",
+      "coverage": "global"
+    },
+    {
+      "employer": "McKinsey & Company",
+      "career_url": "https://www.mckinsey.com/careers/search-jobs?countries=India",
+      "platform": "McKinsey public career pages",
+      "endpoint": "html_career/mckinsey",
+      "status": "configured_pending_live_validation",
+      "coverage": "India"
+    },
+    {
+      "employer": "Akamai",
+      "career_url": "https://jobs.akamai.com/en/sites/CX_1/jobs?location=India&locationId=300000000469285&locationLevel=country&mode=location",
+      "platform": "Oracle Candidate Experience",
+      "endpoint": "oracle/akamai",
+      "status": "configured_pending_live_validation",
+      "coverage": "India"
+    },
+    {
+      "employer": "Franklin Templeton",
+      "career_url": "https://careers.franklintempleton.com/us/en/search-results",
+      "platform": "Phenom",
+      "endpoint": "phenom/franklintempleton",
+      "status": "configured_pending_live_validation",
+      "coverage": "global"
+    },
+    {
+      "employer": "Morgan Stanley",
+      "career_url": "https://morganstanley.eightfold.ai/careers?source=mscom&start=0&location=India&pid=549785705566&sort_by=distance&filter_include_remote=1&filter_include_relocation=0",
+      "platform": "Eightfold public careers page",
+      "endpoint": "html_career/morganstanley",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and remote"
+    },
+    {
+      "employer": "Accenture",
+      "career_url": "https://www.accenture.com/in-en/careers/jobsearch?country=IN",
+      "platform": "Workday CXS",
+      "endpoint": "workday/accenture",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "P&G",
+      "career_url": "https://www.pgcareers.com/in/en/locations/india#job-search",
+      "platform": "Phenom",
+      "endpoint": "phenom/pg",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "CrowdStrike",
+      "career_url": "https://crowdstrike.wd5.myworkdayjobs.com/en-US/crowdstrikecareers?source=LinkedIn_jobs&locationCountry=c4f78be1a8f14da0ab49ce1162348a5e",
+      "platform": "Workday CXS",
+      "endpoint": "workday/crowdstrike",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Wrike",
+      "career_url": "https://www.wrike.com/jobs/#apply-now",
+      "platform": "Greenhouse",
+      "endpoint": "greenhouse/wrike",
+      "status": "configured_pending_live_validation",
+      "coverage": "global"
+    },
+    {
+      "employer": "TE Connectivity",
+      "career_url": "https://careers.te.com/search/?q=&searchResultView=LIST&markerViewed=&carouselIndex=&facetFilters=%7B%22filter7%22%3A%5B%22India%22%5D%7D&pageNumber=0",
+      "platform": "TE Connectivity public career pages",
+      "endpoint": "html_career/te-connectivity",
+      "status": "configured_pending_live_validation",
+      "coverage": "India"
+    },
+    {
+      "employer": "Baker Tilly",
+      "career_url": "https://bakertilly.wd5.myworkdayjobs.com/BTCareers",
+      "platform": "Workday CXS",
+      "endpoint": "workday/bakertilly",
+      "status": "configured_pending_live_validation",
+      "coverage": "global"
+    },
+    {
+      "employer": "Hitachi",
+      "career_url": "https://careers.hitachi.com/jobs?filter%5Bcountry%5D%5B0%5D=India",
+      "platform": "Hitachi public career pages",
+      "endpoint": "html_career/hitachi",
+      "status": "configured_pending_live_validation",
+      "coverage": "India"
+    },
+    {
+      "employer": "TriNet",
+      "career_url": "https://jobs.trinet.com/careers?start=0&pid=44433720&sort_by=hot&domain=trinet.com",
+      "platform": "Eightfold public careers page",
+      "endpoint": "html_career/trinet",
+      "status": "configured_pending_live_validation",
+      "coverage": "India and global"
+    },
+    {
+      "employer": "Qualcomm",
+      "career_url": "https://careers.qualcomm.com/careers?start=0&location=India&pid=446721696595&sort_by=distance&filter_include_remote=0&filter_include_relocation=0",
+      "platform": "Eightfold public careers page",
+      "endpoint": "html_career/qualcomm",
+      "status": "configured_pending_live_validation",
+      "coverage": "India"
     }
   ]
 }
