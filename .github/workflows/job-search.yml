@@ -104,15 +104,26 @@ jobs:
           python -m job_search.publication check \
             output/latest.md output/jobs.json output/jobs.csv \
             data/seen_jobs.json data/verification_state.json
-          git add -- output/latest.md output/jobs.json output/jobs.csv data/seen_jobs.json data/verification_state.json
-          if git diff --cached --quiet; then
-            echo "No public report changes to commit."
-            exit 0
-          fi
-          git commit -m "chore: update job matches"
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase origin/main
+            report_tmp=$(mktemp -d)
+            cp output/latest.md output/jobs.json output/jobs.csv data/seen_jobs.json data/verification_state.json "$report_tmp/"
+            git reset --hard origin/main
+            cp "$report_tmp/latest.md" output/latest.md
+            cp "$report_tmp/jobs.json" output/jobs.json
+            cp "$report_tmp/jobs.csv" output/jobs.csv
+            cp "$report_tmp/seen_jobs.json" data/seen_jobs.json
+            cp "$report_tmp/verification_state.json" data/verification_state.json
+            rm -rf "$report_tmp"
+            python -m job_search.publication check \
+              output/latest.md output/jobs.json output/jobs.csv \
+              data/seen_jobs.json data/verification_state.json
+            git add -- output/latest.md output/jobs.json output/jobs.csv data/seen_jobs.json data/verification_state.json
+            if git diff --cached --quiet; then
+              echo "No public report changes to commit."
+              exit 0
+            fi
+            git commit -m "chore: update job matches"
             if push_output=$(git push origin HEAD:main 2>&1); then
               printf '%s\n' "$push_output"
               exit 0

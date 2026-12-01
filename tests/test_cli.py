@@ -101,6 +101,8 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn("Permanent publication failure; not retrying.", workflow)
         self.assertIn("JOB_SEARCH_PUBLICATION_OUTCOME: ${{ steps.publication.outcome }}", workflow)
         self.assertIn("if: always()", workflow)
+        self.assertIn("git reset --hard origin/main", workflow)
+        self.assertNotIn("git rebase origin/main", workflow)
         self.assertNotIn("git add output ", workflow)
         self.assertNotIn('paths:\n      - "output/**"', workflow)
 
