@@ -80,7 +80,7 @@ Application status, notes, and personal history stay in the ignored private loca
 
 ## Sources
 
-- ATS and career-page feeds: Greenhouse, Lever, Ashby, Workday CXS, SmartRecruiters, Yello, Oracle Candidate Experience, Phenom, and bounded HTML career pages. Configured direct employer boards include InMobi, HighLevel, Groww, EY, Wells Fargo, Gartner, ServiceNow, ZoomInfo, GHX, Dun & Bradstreet, Ryan, Salesforce, Cushman & Wakefield, NTT DATA, Deloitte India, American Express, Citi, Rolls-Royce, Siemens, and S&P Global.
+- ATS and career-page feeds: Greenhouse, Lever, Ashby, Workday CXS, SmartRecruiters, Yello, Oracle Candidate Experience, Phenom, and bounded HTML career pages. Configured direct employer boards include InMobi, HighLevel, Groww, EY, Wells Fargo, Gartner, ServiceNow, ZoomInfo, GHX, Dun & Bradstreet, Ryan, Salesforce, Cushman & Wakefield, NTT DATA, Deloitte India, American Express, Citi, Rolls-Royce, Siemens, S&P Global, G2, McKinsey & Company, Akamai, Franklin Templeton, Morgan Stanley, Accenture, P&G, CrowdStrike, Wrike, TE Connectivity, Baker Tilly, Hitachi, TriNet, and Qualcomm.
 - New portal records are marked `configured_pending_live_validation` until a scheduled source run confirms results; see `config/employer_sources.json`.
 - Public job boards: Remote OK, Remotive, Arbeitnow, Himalayas, The Muse
 - Optional aggregators: Adzuna and Jooble
